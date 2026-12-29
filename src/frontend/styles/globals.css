@@ -1,0 +1,296 @@
+/*
+ * No cascade layers on purpose. Browsers let any unlayered rule beat every layered one, so a style
+ * added by a browser extension, even a plain "a { color: black }", would override the whole design.
+ * Order does the work instead: reset, then base, then components, then utilities at the end.
+ */
+@import "tailwindcss/theme.css";
+@import "tailwindcss/preflight.css";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "./motion.css";
+
+/* A phone on its side: wide, but with very little height. */
+@custom-variant short (@media (max-height: 30rem) and (orientation: landscape));
+
+@theme {
+  --color-ink: #080808;
+  --color-pit: #141414;
+  --color-card: #1b1b1b;
+  --color-raise: #262626;
+  --color-line: #292929;
+  --color-mute: #b3b3b3;
+  --color-snow: #ffffff;
+  --color-accent: #e50914;
+  --color-accent-hot: #f6121d;
+  --color-accent-deep: #8f0a11;
+  --color-gold: #fbbf24;
+
+  --font-sans: var(--font-archivo), "Archivo Variable", system-ui, sans-serif;
+
+  --radius-poster: 0.375rem;
+  --radius-panel: 0.75rem;
+}
+
+/*
+ * Light mode: the same names with daytime values, and a slightly deeper red so that words in it stay readable.
+ * What lies on a picture keeps the evening values in both modes, and so do the header, the footer and the rooms
+ * where something plays: "lights-down". A panel that opens out of one of those is part of the page again: "lights-up".
+ */
+:root[data-theme="light"], [data-theme="light"] .lights-up {
+  color-scheme: light;
+  --color-ink: #f4f4f2;
+  --color-pit: #ffffff;
+  --color-card: #ffffff;
+  --color-raise: #e3e3df;
+  --color-line: #d3d3ce;
+  --color-mute: #54544f;
+  --color-snow: #131312;
+  --color-accent: #c90711;
+  --color-accent-hot: #a9050d;
+}
+[data-theme="light"] .lights-down {
+  color-scheme: dark;
+  --color-ink: #080808;
+  --color-pit: #141414;
+  --color-card: #1b1b1b;
+  --color-raise: #262626;
+  --color-line: #292929;
+  --color-mute: #b3b3b3;
+  --color-snow: #ffffff;
+  --color-accent: #e50914;
+  --color-accent-hot: #f6121d;
+}
+[data-theme="light"] :is(.lights-up, .lights-down) { color: var(--color-snow); }
+/* The top of a title's page: in daylight its picture needs a dark ground of its own, which ends below the buttons. */
+[data-theme="light"] .ground { background: var(--color-ink); padding-bottom: 3rem; }
+
+/* In the dark a large picture runs into the page. By day it ends in an edge, and the page keeps its distance. */
+[data-theme="light"] .picture-edge { margin-bottom: 2.5rem; }
+
+/*
+ * Right to left. The page itself turns round by "dir" and by classes that say start and end. What moves sideways
+ * multiplies by --dir. A player keeps its order in every language: time runs from left to right.
+ */
+:root { --dir: 1; }
+:root[dir="rtl"] { --dir: -1; --font-sans: var(--font-archivo), var(--font-arabic), "Archivo Variable", "Segoe UI", "Geeza Pro", Tahoma, sans-serif; }
+[dir="rtl"] .player { direction: ltr; }
+[dir="rtl"] .points:not(.player *) { transform: scaleX(-1); }
+/* A title in another script keeps its own order of words, and stands at the same edge as its neighbours. */
+[dir="auto"] { text-align: -webkit-match-parent; text-align: match-parent; }
+[dir="rtl"] input[dir="ltr"] { text-align: right; }
+[dir="rtl"] :is(input, textarea):not([dir], :placeholder-shown) { unicode-bidi: plaintext; text-align: right; }
+[dir="rtl"] details[open] > summary .points { rotate: -90deg; }
+/* The bar under the film player, whose own classes name the left side. */
+[dir="rtl"] .ml-auto:not(.player *) { margin-left: 0; margin-right: auto; }
+
+/* The header's height. Pictures at the top of a page start that much higher, under it. */
+:root { --header: 4.5rem; }
+@media (width < 48rem), (max-height: 30rem) and (orientation: landscape) { :root { --header: 3.5rem; } }
+
+html {
+  color-scheme: dark;
+  background: var(--color-ink);
+  color: var(--color-snow);
+  scroll-padding-top: 6rem;
+}
+/* The bar at the bottom of phones must not cover what the keyboard or a jump brings into view. */
+@media (width < 48rem) { html { scroll-padding-bottom: 5.5rem; } }
+@media (prefers-reduced-motion: no-preference) {
+  /* Only for a link to a place on the same page. Back restores its place at once, and nothing can break that off halfway. */
+  html:has(a[href^="#"]:focus) { scroll-behavior: smooth; }
+}
+/* No waiting for a second tap, and no zoom from it. Pinching still enlarges the page. */
+a, button, summary, label, select, input { touch-action: manipulation; }
+body { min-height: 100dvh; line-height: 1.55; overflow-x: clip; }
+/* An open window holds the page still behind it. */
+html:has(dialog[open]) { overflow: hidden; }
+/* The room of the scrollbar that went away (Header measures it), so nothing shifts and the window's own bar sits at the edge. */
+html:has(dialog[open]) body { padding-right: var(--scrollbar, 0); }
+/* "html a" outranks a plain "a" rule from outside. */
+html a { color: inherit; }
+button, summary, select { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible {
+  outline: 3px solid var(--color-snow);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+/* The open list is drawn by the system, which would show the field's see-through colour as it is. */
+option { background: var(--color-card); color: var(--color-snow); }
+dialog { color: inherit; }
+::selection { background: var(--color-accent); color: white; }
+
+/* One typeface, three widths: wide for titles, normal for reading, condensed for credits. */
+@utility type-title {
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+/* The name, in capitals so that all six letters share the height of the mark. */
+@utility type-wordmark {
+  font-stretch: 118%;
+  font-weight: 900;
+  letter-spacing: 0.035em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+@utility type-credits {
+  font-stretch: 62%;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+/* A hairline inside the edge, so artwork that is black at the border still has one. */
+@utility framed {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+    pointer-events: none;
+  }
+}
+
+/* A phone held sideways has a notch at one end, which nothing may stand under. */
+@utility page-x {
+  padding-left: max(clamp(1rem, 4vw, 4rem), env(safe-area-inset-left));
+  padding-right: max(clamp(1rem, 4vw, 4rem), env(safe-area-inset-right));
+}
+@utility page-width {
+  margin-inline: auto;
+  max-width: 120rem;
+}
+@utility rail-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: clamp(1rem, 4vw, 4rem);
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* A tab already says what the first part of its panel is. */
+.tab-panel > section:first-child > :is(h2:first-child, .rail-title) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.tabs { scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+
+/* The curtain: soft vertical folds, tinted by --curtain. It is red only in front of the player. */
+@utility curtain {
+  --curtain: var(--color-raise);
+  background-color: var(--curtain);
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgb(0 0 0 / 0.5) 0,
+    rgb(0 0 0 / 0.12) 0.6rem,
+    rgb(255 255 255 / 0.1) 1.1rem,
+    rgb(0 0 0 / 0.18) 1.7rem,
+    rgb(0 0 0 / 0.5) 2.25rem
+  );
+}
+
+/* The oversized place numbers of the Top 10. */
+.rank-number {
+  font-stretch: 62%;
+  font-weight: 900;
+  line-height: 0.74;
+  letter-spacing: -0.06em;
+  color: var(--color-ink);
+  -webkit-text-stroke: 0.022em #8a8a8a;
+  paint-order: stroke fill;
+}
+/* The tight spacing also applies after the last digit, which would push it over the edge on the right. */
+[dir="rtl"] .rank-number { margin-inline-start: 0.06em; }
+
+/* Pages without a large picture get a little light from above, or they would be one flat black. */
+.page-light { background: radial-gradient(ellipse 80% 16rem at 35% 16rem, #171717, transparent) no-repeat; }
+[dir="rtl"] .page-light { background-image: radial-gradient(ellipse 80% 16rem at 65% 16rem, #171717, transparent); }
+[data-theme="light"] .page-light { background: none; }
+/* Without a large picture there is nothing for the header to float on. */
+html[data-theme="light"]:not(:has(.scene-parallax)) .site-header::before { opacity: 1; }
+html[data-theme="light"]:not(:has(.scene-parallax)) .site-header::after { display: none; }
+
+/* The menu is a pane of glass on the picture. */
+.nav-pill { background: rgb(255 255 255 / 0.08); backdrop-filter: blur(12px); }
+.trend-badge { background: linear-gradient(100deg, #d70b16, var(--color-accent-deep)); }
+
+/* The page header turns from clear to black over the first stretch of scrolling. */
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-ink);
+  opacity: var(--header-solid, 0);
+}
+.site-header::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 -2rem;
+  z-index: -2;
+  pointer-events: none;
+  /* Once the bar itself is there, nothing below it is darkened. */
+  opacity: calc(1 - var(--header-solid, 0));
+  /* Dark enough behind the words for any artwork, then gone without an edge. */
+  background: linear-gradient(rgb(8 8 8 / 0.9), rgb(8 8 8 / 0.68) 45%, rgb(8 8 8 / 0.24) 76%, transparent);
+}
+
+/* The player's sliders: what was played, then what is already loaded, then the rest. */
+.player-range {
+  appearance: none;
+  width: 100%;
+  height: 1.5rem;
+  background: transparent;
+  cursor: pointer;
+  --track: linear-gradient(90deg,
+    var(--range-color, var(--color-accent)) var(--fill, 0%),
+    rgb(255 255 255 / 0.5) var(--fill, 0%) var(--loaded, 0%),
+    rgb(255 255 255 / 0.25) max(var(--fill, 0%), var(--loaded, 0%)));
+}
+.player-range::-webkit-slider-runnable-track { height: 0.3rem; border-radius: 1rem; background: var(--track); }
+.player-range::-moz-range-track { height: 0.3rem; border-radius: 1rem; background: var(--track); }
+.player-range::-webkit-slider-thumb { appearance: none; width: 0.95rem; height: 0.95rem; margin-top: -0.325rem; border-radius: 50%; background: var(--range-color, var(--color-accent)); }
+.player-range::-moz-range-thumb { width: 0.95rem; height: 0.95rem; border: 0; border-radius: 50%; background: var(--range-color, var(--color-accent)); }
+
+/* Subtitles grow with the player, not with the window, so they read the same in a page and in full screen. */
+.player { container: player / size; }
+.subtitle {
+  font-size: calc(clamp(0.95rem, 5cqh, 3.25rem) * var(--subtitle-scale, 1));
+  font-weight: 600;
+  line-height: 1.4;
+  text-shadow: 0 0 0.15em black, 0.06em 0.06em 0.08em black, -0.06em -0.06em 0.08em black;
+}
+/* On the smallest phones two large lines would not fit between the title and the controls. */
+@container player (max-height: 12.5rem) { .subtitle { font-size: calc(0.95rem * min(var(--subtitle-scale, 1), 1)); } }
+/* Archivo has no Arabic letters, so the reader's own Arabic typeface is named. Joined letters must not be spread. */
+.subtitle:lang(ar) { font-family: "Segoe UI", "Geeza Pro", "Noto Sans Arabic", "Noto Naskh Arabic", Tahoma, sans-serif; line-height: 1.65; letter-spacing: 0; }
+.subtitle span { background: rgb(0 0 0 / 0.62); padding: 0.08em 0.4em; box-decoration-break: clone; -webkit-box-decoration-break: clone; border-radius: 0.15em; }
+
+/* The details window's content uses the window's own margins. */
+.in-window .page-x { padding-inline: 1.25rem; scroll-padding-inline: 1.25rem; }
+@media (min-width: 40rem) { .in-window .page-x { padding-inline: 2.5rem; scroll-padding-inline: 2.5rem; } }
+
+@tailwind utilities;
+
+/* Arabic letters are joined, so they are never spread, and they reach further up and down than Latin capitals. */
+[dir="rtl"] :is(.type-title, .type-credits, .tracking-wider, .tracking-wide) { letter-spacing: 0; }
+[dir="rtl"] .type-title { line-height: 1.35; }
+[dir="rtl"] :is(.leading-none, .leading-tight, .leading-snug):not(.rank-number, .tabular-nums) { line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+  }
+}

@@ -1,0 +1,478 @@
+/*
+ * The motion system. One place for every curve, duration and keyframe, so the whole site moves alike.
+ * lib/motion.ts repeats the numbers for the few animations started from code.
+ *
+ * Rules: only transform, opacity and small clips are animated; things leave faster than they arrive;
+ * movement follows something the visitor did, or happens once. globals.css switches all of it off for
+ * visitors who prefer reduced motion.
+ */
+:root {
+  /* Opens or travels, arrives, goes. */
+  --ease-curtain: cubic-bezier(0.7, 0, 0.2, 1);
+  --ease-settle: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-leave: cubic-bezier(0.4, 0, 1, 1);
+  /* Goes a little too far and comes back. Only for small things that were pressed. */
+  --ease-spring: cubic-bezier(0.3, 1.7, 0.5, 1);
+
+  --time-micro: 160ms;
+  --time-button: 200ms;
+  --time-card: 320ms;
+  --time-window: 420ms;
+  --time-hero: 900ms;
+}
+
+/* ---------- Presets ---------- */
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; translate: 0 1.25rem; } }
+@keyframes drop { from { opacity: 0; translate: 0 -0.5rem; } }
+@keyframes scale-in { from { opacity: 0; scale: 0.9; } }
+@keyframes focus-in { from { opacity: 0; filter: blur(10px); } }
+@keyframes spin { to { rotate: 360deg; } }
+
+.page-enter { animation: fade-in var(--time-window) var(--ease-settle); }
+/* --d delays one item, --i its place in a group. */
+.rise { animation: rise 600ms var(--ease-settle) calc(var(--d, 0ms) + var(--i, 0) * 60ms) backwards; }
+.drop { animation: drop var(--time-button) var(--ease-settle) calc(var(--i, 0) * 35ms) backwards; }
+.scale-in { animation: scale-in var(--time-card) var(--ease-settle) var(--d, 0ms) backwards; }
+/* Out of focus to sharp, like a projector being adjusted. Only for short lines of text. */
+.focus-in { animation: focus-in 700ms var(--ease-settle) var(--d, 0ms) backwards; }
+/* The colours of the signal line of the connection; layout/ping-signal.tsx moves it. */
+.ping-fast { color: #a5dcf5; }
+.ping-wait { color: #f3c969; }
+.ping-gone { color: #f87171; }
+[data-theme="light"] .lights-up .ping-fast { color: #0b6e99; }
+[data-theme="light"] .lights-up .ping-wait { color: #8a5a00; }
+.ping-figure { animation: ping-figure 260ms var(--ease-settle); }
+@keyframes ping-figure { from { opacity: 0; transform: translateY(35%); } }
+.spinner { animation: spin 900ms linear infinite; }
+
+/* A title rises into place, word by word. No clip: that would redraw the letters on every frame. */
+.title-word {
+  display: inline-block;
+  max-width: 100%;
+  animation: title-word 600ms var(--ease-settle) calc(var(--d, 0ms) + var(--i, 0) * 70ms) backwards;
+}
+@keyframes title-word {
+  from { opacity: 0; translate: 0 0.5em; }
+}
+
+/* ---------- Hero ---------- */
+
+/* Each picture opens dark, then keeps closing in for as long as it is shown. */
+.hero-drift { animation: hero-drift 20s cubic-bezier(0.2, 0.4, 0.4, 1) both; }
+@keyframes hero-drift { from { scale: 1; } to { scale: 1.09; } }
+.hero-stopped .hero-drift, .hero-away .hero-drift { animation-play-state: paused; }
+/* On phones the picture stands still: moving all of it takes the time that the change of title needs. */
+@media (max-width: 47.99rem) { .hero-drift { animation: none; } }
+.hero-art { animation: fade-in 1000ms ease-out; }
+.hero-shade { animation: fade-in var(--time-hero) ease-out 250ms backwards; }
+.hero-depth { position: absolute; inset: 0; }
+/* One box for every logo, which stands on its lower left corner. The third length is the side of a square with the area that all logos share. */
+.logo-box { --box-w: 75vw; --box-h: 14svh; --side: min(18svh, 42vw); }
+/* Behind the words on a photo, for photos that are light there. */
+.word-shade { background: rgb(8 8 8 / 0.45); box-shadow: 0 0 2.5rem 2.5rem rgb(8 8 8 / 0.45); }
+/* The words of the hero stay where they are from one title to the next. */
+.hero-title { display: grid; align-items: end; min-height: var(--box-h); }
+/* Its label stands right on the logo, however tall that is. */
+.hero-labelled { align-content: end; min-height: calc(var(--box-h) + 2.5rem); }
+.hero-logo { width: min(var(--box-w), var(--box-h) * var(--ratio), var(--side) * var(--root)); height: auto; aspect-ratio: var(--ratio); object-fit: contain; object-position: left bottom; }
+[dir="rtl"] .hero-logo { object-position: right bottom; }
+@media (min-width: 48rem) { .logo-box { --box-w: 55vw; --box-h: 16svh; --side: min(28svh, 24vw); } .hero-story { min-height: 3.375rem; } }
+@media (min-width: 64rem) { .logo-box { --box-w: min(40vw, 42rem); --box-h: 22svh; --side: min(28svh, 17vw); } }
+.hero-marks { animation: rise 600ms var(--ease-settle) 1050ms backwards; }
+.hero-mark { transition: background-color var(--time-button); }
+.hero-progress { animation: hero-progress var(--hero-duration) linear forwards; }
+@keyframes hero-progress { from { scale: 0 1; } to { scale: 1 1; } }
+
+/* The featured picture lights the rows under it. A tiny blurred copy is enlarged, which costs almost nothing. */
+.hero-glow {
+  position: absolute;
+  left: 44%;
+  top: 100%;
+  width: 12%;
+  height: 4.5rem;
+  scale: 8 7;
+  filter: blur(9px) saturate(1.4);
+  opacity: 0.24;
+  overflow: hidden;
+  border-radius: 50%;
+  /* It starts from nothing at the hero's lower edge (43% down this box), so the two meet without a line. */
+  mask: linear-gradient(transparent 43%, black 66%) no-clip;
+}
+
+[data-theme="light"] .hero-glow { display: none; }
+
+/* Large pictures sink more slowly than the page while it scrolls. The scroll position drives it, off the main thread. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
+  @supports (animation-timeline: scroll()) {
+    .scene-parallax {
+      animation: scene-parallax linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+  }
+}
+@keyframes scene-parallax { to { translate: 0 14%; opacity: 0.35; } }
+
+/* ---------- Posters ---------- */
+
+/*
+ * Every card grows a little under a mouse, and when the keyboard reaches it. In a list of full-width rows (.zoom-row)
+ * only the picture does. Nothing else about a card changes, apart from its save button.
+ */
+@media (hover: hover) and (pointer: fine) {
+  .zoom { transition: transform 200ms var(--ease-settle); }
+  .zoom:is(:hover, :focus-visible, :has(:focus-visible)), .zoom-row:is(:hover, :focus-visible, :has(:focus-visible)) .zoom { transform: scale(1.035); }
+}
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
+  .zoom.zoom, .zoom-row .zoom.zoom.zoom { transform: none; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:not(:hover, :focus-within) .card-save:not(:has([aria-pressed="true"])) { opacity: 0; }
+}
+/* Fingers cannot hover, so the poster answers the press instead. */
+@media (hover: none) {
+  .card-art { transition: transform var(--time-card) var(--ease-settle); }
+  .card:active .card-art { transform: scale(0.97); transition-duration: 120ms; }
+}
+/* The save button stays visible on touch screens. */
+.card-save { transition: opacity var(--time-button); }
+
+/* Pictures that are still downloading when the page starts fade in; the others are simply there. */
+img[data-loading] { opacity: 0; }
+img { transition: opacity 500ms ease-out; }
+
+/* ---------- Rows ---------- */
+
+/*
+ * A row below the first screen waits, then plays once when it is reached: the title, then its posters in turn.
+ * Rail sets data-reveal after the page has started, so without scripts everything is simply visible.
+ */
+.rail[data-reveal="waiting"] :is(.rail-title, .rail-scroll > li) { opacity: 0; }
+.rail[data-reveal="shown"] .rail-title { animation: rise 500ms var(--ease-settle) backwards; }
+/* The list items stay still, because the row snaps to where they are. Only posters that can be on screen. Top 10 has its own entrance below. */
+.rail[data-reveal="shown"] ul.rail-scroll > li:nth-child(-n + 8) > * { animation: card-in 520ms var(--ease-settle) calc(60ms + var(--i, 0) * 45ms) backwards; }
+@keyframes card-in { from { opacity: 0; translate: calc(var(--dir) * 2.5rem) 0; scale: 0.96; } }
+.rail-scroll > :nth-child(1), .card-grid > :nth-child(1) { --i: 0; }
+.rail-scroll > :nth-child(2), .card-grid > :nth-child(2) { --i: 1; }
+.rail-scroll > :nth-child(3), .card-grid > :nth-child(3) { --i: 2; }
+.rail-scroll > :nth-child(4), .card-grid > :nth-child(4) { --i: 3; }
+.rail-scroll > :nth-child(5), .card-grid > :nth-child(5) { --i: 4; }
+.rail-scroll > :nth-child(6), .card-grid > :nth-child(6) { --i: 5; }
+.rail-scroll > :nth-child(7), .card-grid > :nth-child(7) { --i: 6; }
+.rail-scroll > :nth-child(8), .card-grid > :nth-child(8) { --i: 7; }
+.card-grid > li { animation: rise 500ms var(--ease-settle) calc(var(--i, 8) * 40ms) backwards; }
+
+/* Row arrows live in the page margin and slide in when the row is in use. */
+.rail-arrow { transition: opacity var(--time-button), translate var(--time-card) var(--ease-settle), background-color var(--time-button); }
+.rail-arrow svg { transition: scale var(--time-button) var(--ease-settle), translate var(--time-button) var(--ease-settle); }
+.rail-arrow:hover svg { scale: 1.25; }
+.rail-arrow:active svg { translate: calc(var(--dir) * var(--side) * 0.35rem) 0; }
+.rail:not(:hover, :focus-within) .rail-arrow, .rail-arrow:disabled { opacity: 0; translate: calc(var(--dir) * var(--side) * 35%) 0; }
+
+/* Top 10: the number climbs from behind the row, then the poster lands beside it. */
+.rank-number { animation: rank-in 700ms var(--ease-curtain) calc(var(--i, 8) * 55ms) backwards; }
+.rank-poster { animation: rank-poster 600ms var(--ease-settle) calc(180ms + var(--i, 8) * 55ms) backwards; }
+.rail[data-reveal="waiting"] :is(.rank-number, .rank-poster) { animation: none; }
+@keyframes rank-in { from { translate: 0 60%; clip-path: inset(0 -1rem 60%); } to { clip-path: inset(-10% -1rem -10%); } }
+@keyframes rank-poster { from { opacity: 0; translate: calc(var(--dir) * -3rem) 0; } }
+
+/* Mood tiles: two halves of cloth part to show the light behind them. */
+
+/* ---------- Navigation ---------- */
+
+.nav-mark { position: absolute; inset: 0; z-index: -1; border-radius: 99px; background: rgb(255 255 255 / 0.2); }
+/* Under the language in use. It moves at the press, before the page in the other language arrives. */
+.language-mark { translate: calc(var(--dir) * (var(--at) * 2.25rem + var(--wide, 0rem))) 0; transition: translate var(--time-card) var(--ease-curtain); }
+@media (pointer: coarse) { .language-mark { translate: calc(var(--dir) * (var(--at) * 2.75rem + var(--wide, 0rem))) 0; } }
+/* The Arabic name takes more room than two letters. */
+.language-mark[data-wide] { --wide: 0.625rem; }
+/* The search field opens out of its icon, from the right. Clipping it moves nothing around it. */
+.search-field { animation: search-open var(--time-card) var(--ease-curtain); }
+[dir="rtl"] .search-field { animation-name: search-open-rtl; }
+@keyframes search-open-rtl { from { clip-path: inset(0 calc(100% - 2.75rem) 0 0 round 0.375rem); } to { clip-path: inset(0 0 0 0 round 0.375rem); } }
+@keyframes search-open { from { clip-path: inset(0 0 0 calc(100% - 2.75rem) round 0.375rem); } to { clip-path: inset(0 0 0 0 round 0.375rem); } }
+
+/* The menu slides both ways: the browser keeps it drawn until it has left. */
+.menu-drawer {
+  translate: calc(var(--dir) * -100%) 0;
+  transition: translate var(--time-card) var(--ease-curtain), display var(--time-card) allow-discrete, overlay var(--time-card) allow-discrete;
+}
+.menu-drawer::backdrop { opacity: 0; transition: opacity var(--time-card), display var(--time-card) allow-discrete, overlay var(--time-card) allow-discrete; }
+.menu-drawer[open] { translate: 0; }
+.menu-drawer[open]::backdrop { opacity: 1; }
+@starting-style {
+  .menu-drawer[open] { translate: calc(var(--dir) * -100%) 0; }
+  .menu-drawer[open]::backdrop { opacity: 0; }
+}
+/* On phones it is a sheet, like every other window there. */
+@media (width < 48rem) {
+  .menu-drawer { translate: 0 100%; }
+  @starting-style { .menu-drawer[open] { translate: 0 100%; } }
+}
+.menu-drawer[open] nav li { animation: menu-item 400ms var(--ease-settle) calc(90ms + var(--i, 0) * 35ms) backwards; }
+@keyframes menu-item { from { opacity: 0; translate: calc(var(--dir) * -1.5rem) 0; } }
+
+/* On phones the header leaves while people read on, and returns with the first movement back up.
+   What is stuck below it takes its place. */
+@media (width < 48rem) {
+  .site-header, .under-header { transition: translate var(--time-card) var(--ease-settle); }
+  html[data-header-away]:not(:has(.site-header :focus-visible)) .site-header { translate: 0 calc(-100% - 2rem); }
+  html[data-header-away]:not(:has(.site-header :focus-visible)) .under-header[data-stuck] { translate: 0 calc(var(--header) * -1); }
+}
+
+/* ---------- Sheets ---------- */
+
+/* A window in the middle of large screens. On phones it rises from the bottom edge and goes back there. */
+.sheet {
+  margin: auto;
+  width: calc(100% - 2rem);
+  max-height: calc(100dvh - 2rem);
+  border-width: 1px;
+  border-radius: var(--radius-panel);
+  opacity: 0;
+  scale: 0.96;
+  transition: opacity var(--time-card) var(--ease-settle), scale var(--time-card) var(--ease-settle), translate var(--time-card) var(--ease-settle), display var(--time-card) allow-discrete, overlay var(--time-card) allow-discrete;
+}
+.sheet::backdrop { background: rgb(0 0 0 / 0.8); opacity: 0; transition: opacity var(--time-card), display var(--time-card) allow-discrete, overlay var(--time-card) allow-discrete; }
+.sheet[open] { opacity: 1; scale: 1; }
+.sheet[open]::backdrop { opacity: 1; }
+@starting-style {
+  .sheet[open] { opacity: 0; scale: 0.96; }
+  .sheet[open]::backdrop { opacity: 0; }
+}
+@media (width < 48rem) {
+  .sheet {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 88dvh;
+    border-width: 1px 0 0;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    opacity: 1;
+    scale: 1;
+    translate: 0 100%;
+  }
+  .sheet[open] { translate: 0; }
+  @starting-style { .sheet[open] { opacity: 1; scale: 1; translate: 0 100%; } }
+}
+
+/* ---------- Details window ---------- */
+
+.title-window::backdrop { background: rgb(0 0 0 / 0.82); animation: fade-in var(--time-window) ease-out; transition: opacity 220ms; }
+.title-window[data-closing]::backdrop { opacity: 0; }
+/* The poster that was chosen, until the window has grown out of it. */
+.window-ghost { animation: ghost-out var(--time-window) var(--ease-settle) forwards; }
+@keyframes ghost-out { 35% { opacity: 1; } to { opacity: 0; visibility: hidden; } }
+
+/* ---------- Trailer Theater ---------- */
+
+.stage { animation: stage-in 800ms var(--ease-settle); }
+@keyframes stage-in { from { scale: 0.95; } }
+/* The curtain breathes while the player loads, then opens. */
+.stage-curtain { --curtain: var(--color-accent-deep); transition: translate 380ms var(--ease-curtain); }
+.stage:not(.stage-open) .stage-curtain { animation: curtain-breathe 2.6s ease-in-out infinite alternate; }
+.stage-curtain-left { transform-origin: left; }
+.stage-curtain-right { transform-origin: right; }
+@keyframes curtain-breathe { from { scale: 1.015 1; } to { scale: 1.06 1; } }
+.stage-open .stage-curtain { visibility: hidden; transition: translate 1100ms var(--ease-curtain), visibility 0s 1100ms; }
+.stage-open .stage-curtain-left { translate: -101% 0; }
+.stage-open .stage-curtain-right { translate: 101% 0; }
+.loading-line { position: relative; overflow: hidden; height: 2px; background: rgb(255 255 255 / 0.18); }
+.loading-line::after { content: ""; position: absolute; inset: 0; background: var(--color-accent); animation: loading-line 1.4s var(--ease-curtain) infinite; }
+@keyframes loading-line { from { translate: -100% 0; } to { translate: 100% 0; } }
+
+/* House lights: they go down on arrival, and further while a trailer plays. */
+.house-light { opacity: 0.4; animation: house-light 1800ms ease-out; transition: opacity 1400ms ease-in-out; }
+@keyframes house-light { from { opacity: 0.85; } }
+main:has([data-playing]) .house-light { opacity: 0.16; }
+.stage-notes { transition: opacity 1000ms ease-in-out; }
+main:has([data-playing]) .stage-notes:not(:hover, :focus-within) { opacity: 0.6; }
+
+/* Leaving: the screen shrinks away before the previous page returns. */
+.theater-leaving { opacity: 0; scale: 0.97; transition: opacity 240ms var(--ease-leave), scale 240ms var(--ease-leave); }
+
+.player-jump { animation: player-jump 650ms ease-out both; }
+@keyframes player-jump { from { opacity: 0; } 20% { opacity: 1; } 65% { opacity: 1; } to { opacity: 0; } }
+
+/* ---------- Small answers ---------- */
+
+/* Every button gives way at once under a press, and springs back when it is let go. */
+.press { transition: background-color var(--time-button), border-color var(--time-button), color var(--time-button), scale var(--time-card) var(--ease-spring); }
+@media (hover: hover) { .press-grow:hover:not(:disabled) { scale: 1.03; } }
+.press:active:not(:disabled, [aria-disabled="true"]) { scale: 0.93; transition-duration: var(--time-button), var(--time-button), var(--time-button), 70ms; transition-timing-function: ease-out; }
+
+/* The ring at the place of a press (motion/touches.tsx). White with a dark edge, so it shows on any picture. */
+.tap-ring { position: fixed; inset: auto; margin: 0; padding: 0; width: 4rem; height: 4rem; border: 3px solid white; border-radius: 50%; background: rgb(255 255 255 / 0.2); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(0 0 0 / 0.35); pointer-events: none; z-index: 60; overflow: visible; will-change: transform, opacity; }
+
+/* The spotlight that follows presses (motion/click-light.tsx). Its middle is moved to the press. */
+.click-light { position: absolute; left: -16rem; top: -16rem; width: 32rem; height: 32rem; border-radius: 50%; opacity: 0; background: radial-gradient(closest-side, rgb(255 244 214 / 0.42), rgb(255 244 214 / 0.16) 45%, transparent); }
+
+/* One drawing turns away while the other turns in. */
+.morph { position: relative; display: inline-block; flex-shrink: 0; }
+.morph > svg { position: absolute; inset: 0; transition: rotate var(--time-card) var(--ease-settle), scale var(--time-card) var(--ease-settle), opacity var(--time-micro); }
+.morph:not([data-on]) > :last-child { opacity: 0; scale: 0.3; rotate: -90deg; }
+.morph[data-on] > :first-child { opacity: 0; scale: 0.3; rotate: 90deg; }
+.follow-icon { transform-origin: 50% 15%; }
+[data-rung] .follow-icon { animation: ring-bell 600ms var(--ease-settle); }
+@keyframes ring-bell { 20% { rotate: 18deg; } 45% { rotate: -14deg; } 70% { rotate: 7deg; } }
+
+/* Fields: the line fills while a password grows, and a box that was refused shakes its head once. */
+.field-progress { display: block; height: 100%; border-radius: inherit; background: var(--color-accent); transform-origin: left; transition: scale var(--time-card) var(--ease-settle), background-color var(--time-button); }
+[dir="rtl"] .field-progress { transform-origin: right; }
+.field-progress[data-full] { background: var(--color-snow); }
+.nudge { animation: nudge 360ms var(--ease-settle); }
+@keyframes nudge { 20% { translate: -0.4rem 0; } 45% { translate: 0.3rem 0; } 70% { translate: -0.15rem 0; } }
+
+/* Putting an avatar together: the figure lands on the stage again after every choice. */
+.builder-figure { animation: builder-figure var(--time-window) var(--ease-spring); transform-origin: bottom; }
+@keyframes builder-figure { from { scale: 1.04 0.94; } }
+.builder-floor { position: absolute; inset: 0; background: radial-gradient(60% 90% at 50% 110%, rgb(255 255 255 / 0.12), transparent); }
+
+/* The time left to undo runs round the arrow. Undoing turns the arrow back. */
+.undo-ring { stroke-dasharray: 1; rotate: -90deg; transform-origin: center; animation: undo-ring var(--left) linear forwards; }
+@keyframes undo-ring { to { stroke-dashoffset: 1; } }
+.undo-arrow { transform-origin: center; }
+[data-undone] .undo-arrow { animation: undo-arrow var(--time-window) var(--ease-settle); }
+[data-undone] .undo-ring { animation-play-state: paused; }
+@keyframes undo-arrow { to { rotate: -360deg; } }
+
+/* Plus to check: one stroke folds away while the other is drawn. */
+.save-plus { transform-origin: center; transition: rotate var(--time-card) var(--ease-settle), scale var(--time-button), opacity var(--time-micro); }
+.save-check { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset var(--time-card) var(--ease-settle), opacity var(--time-micro); }
+[aria-pressed="true"] .save-plus { rotate: 90deg; scale: 0; opacity: 0; }
+[aria-pressed="true"] .save-check { stroke-dashoffset: 0; opacity: 1; transition-delay: 90ms; }
+.save-heart-fill { transform-origin: 50% 55%; scale: 0; transition: scale var(--time-card) var(--ease-settle); }
+[aria-pressed="true"] .save-heart-fill { scale: 1; }
+/* Only right after a click, never for titles that were already saved. */
+.save-icon { position: relative; display: inline-flex; }
+.just-saved .save-icon { animation: save-beat 420ms var(--ease-settle); }
+.just-saved .save-icon::after { content: ""; position: absolute; inset: -0.5rem; border: 2px solid var(--color-accent); border-radius: 50%; animation: save-ring 520ms var(--ease-settle) forwards; }
+@keyframes save-beat { 40% { scale: 1.35; } 70% { scale: 0.92; } }
+@keyframes save-ring { from { opacity: 0.9; scale: 0.4; } to { opacity: 0; scale: 1.5; } }
+
+.icon-button svg { transition: scale var(--time-button) var(--ease-settle), rotate var(--time-card) var(--ease-settle); }
+@media (hover: hover) {
+  .icon-button:hover:not(:disabled) svg { scale: 1.14; }
+  .icon-button[data-turn]:hover svg { rotate: 90deg; }
+}
+
+/* ---------- Waiting, and nothing to show ---------- */
+
+/* Placeholders are lit by a passing beam, one per group rather than one per block. */
+.beam { position: relative; overflow: hidden; }
+.beam::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.07) 50%, transparent);
+  animation: beam 1.9s ease-in-out infinite;
+}
+[data-theme="light"] .beam:not(.lights-down, .lights-down *)::after { background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.55) 50%, transparent); }
+/* A missing picture, or one still loading: folds in light cloth. */
+[data-theme="light"] .curtain:not(.lights-down, .lights-down *, .stage-curtain) { background-image: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.1) 0, transparent 1.1rem, rgb(0 0 0 / 0.1) 2.25rem); }
+@keyframes beam { from { translate: -110% 0; } to { translate: 330% 0; } }
+
+/* The empty stage: a spotlight looks for someone, twice, and settles. */
+.stage-spot { transform-origin: 60px 0; animation: stage-spot 4.5s ease-in-out 1 both; }
+@keyframes stage-spot { from { rotate: 20deg; opacity: 0; } 25% { rotate: -16deg; opacity: 1; } 55% { rotate: 12deg; } 80% { rotate: -5deg; } to { rotate: 0deg; } }
+.stage-stuck { transform-origin: 60px 12px; animation: stage-stuck 1.4s var(--ease-settle) both; }
+@keyframes stage-stuck { from { translate: 0 -28px; } 40% { translate: 0 6px; } 60% { translate: 0 -4px; } 80% { translate: 0 2px; } }
+
+/* ---------- Between pages ---------- */
+
+/* Light and dark: the whole page changes in the same moment. */
+html[data-switching], html[data-switching] *, html[data-switching] *::before, html[data-switching] *::after { transition: none !important; }
+
+/* Clicks reach the page while a transition plays. */
+::view-transition { pointer-events: none; background: var(--color-ink); }
+::view-transition-old(root) { animation: 160ms var(--ease-leave) both fade-out; }
+::view-transition-new(root) { animation: 320ms var(--ease-settle) 90ms both fade-in; }
+@keyframes fade-out { to { opacity: 0; } }
+
+/* A new page settles upwards as the old one goes. After a press on a link it comes from the side the link points to. */
+::view-transition-old(.page) { animation: 140ms var(--ease-leave) both fade-out; }
+::view-transition-new(.page) { animation: 360ms var(--ease-settle) 80ms both page-in; }
+html[data-way] { --way: 1; }
+html[data-way="back"] { --way: -1; }
+html[data-way]::view-transition-old(.page) { animation-name: page-go; animation-duration: 180ms; }
+html[data-way]::view-transition-new(.page) { animation-name: page-come; }
+@keyframes page-go { to { opacity: 0; translate: calc(var(--dir) * var(--way) * -2.5rem) 0; } }
+@keyframes page-come { from { opacity: 0; translate: calc(var(--dir) * var(--way) * 4rem) 0; } }
+@keyframes page-in { from { opacity: 0; translate: 0 1rem; } }
+
+/* The artwork of a title becomes the screen of its theater, and back. */
+::view-transition-group(.scene) { animation-duration: 560ms; animation-timing-function: var(--ease-curtain); z-index: 2; }
+::view-transition-image-pair(.scene) { overflow: clip; border-radius: 0.75rem; }
+::view-transition-old(.scene), ::view-transition-new(.scene) { width: 100%; height: 100%; object-fit: cover; animation-duration: 420ms; }
+
+/* One collection dissolves into the next. */
+::view-transition-group(.swap) { animation-duration: 1ms; }
+::view-transition-old(.swap) { animation: 160ms var(--ease-leave) both swap-out; }
+::view-transition-new(.swap) { animation: 380ms var(--ease-settle) 100ms both swap-in; }
+@keyframes swap-out { to { opacity: 0; scale: 0.985; } }
+@keyframes swap-in { from { opacity: 0; scale: 1.015; } }
+
+/* What stays put: the header and the bar at the bottom. The marks inside them glide to the new place. */
+.site-header { view-transition-name: site-header; }
+.bottom-nav { view-transition-name: bottom-nav; }
+::view-transition-group(site-header), ::view-transition-group(bottom-nav) { animation: none; z-index: 10; }
+::view-transition-old(site-header), ::view-transition-old(bottom-nav) { display: none; }
+::view-transition-new(site-header), ::view-transition-new(bottom-nav) { animation: none; }
+::view-transition-group(.mark) { z-index: 11; animation-duration: var(--time-card); animation-timing-function: var(--ease-curtain); }
+::view-transition-old(.mark), ::view-transition-new(.mark) { height: 100%; width: 100%; }
+.glide { view-transition-class: mark; }
+.glide-label { view-transition-class: mark-label; }
+::view-transition-group(.mark-label) { z-index: 12; animation: none; }
+
+/*
+ * The details window opens inside a navigation too, but it has its own movement. The browser's part steps aside:
+ * nothing keeps a layer of its own, and the page is simply shown as it is.
+ */
+html:has(.title-window[open]) :is(.site-header, .bottom-nav, .glide, .glide-label) { view-transition-name: none !important; }
+html:has(.title-window[open])::view-transition-old(*) { display: none; }
+html:has(.title-window[open])::view-transition-new(*) { animation: none; }
+
+/* ---------- Light from the poster ---------- */
+
+/* Two colours of the artwork, always equally bright (lib/tone.ts): grey text stays above 4.5:1 on every one. */
+.poster-light {
+  position: absolute;
+  inset-inline: 0;
+  z-index: -20;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 45% at 88% 22%, var(--tone), transparent),
+    radial-gradient(65% 40% at 5% 58%, var(--tone-2), transparent),
+    linear-gradient(color-mix(in oklab, var(--tone) 60%, transparent), color-mix(in oklab, var(--tone) 45%, transparent) 55%, transparent);
+  animation: fade-in 900ms ease-out;
+}
+
+/* By day the same two colours, thinned to a tint. */
+[data-theme="light"] .poster-light { opacity: 0.16; animation: none; }
+
+/* The picture fades into that light. The same steps as the black gradient it had before. */
+.scene-fade { mask: linear-gradient(to top, transparent, rgb(0 0 0 / 0.25) 50%, black); }
+@media (min-width: 64rem) { .scene-fade { mask: linear-gradient(to top, transparent, rgb(0 0 0 / 0.4) 40%, black); } }
+.window-fade { mask: linear-gradient(to top, transparent, rgb(0 0 0 / 0.25) 40%, black 85%); }
+@media (max-height: 30rem) and (orientation: landscape) { .window-fade { mask: linear-gradient(to top, transparent, rgb(0 0 0 / 0.25) 65%, black); } }
+
+/* Avatars: a hand of cards that opens from one stack. On a narrow screen it opens in two rows. */
+.fan { container-type: inline-size; }
+.fan-hand { --w: 4.75rem; --drop: 0.5rem; --lean: 7deg; position: relative; margin-inline: auto; max-width: 60rem; height: calc(var(--rows) * (var(--w) * 4 / 3 + 1.25rem) + 1.5rem); }
+.fan-card { --c: var(--c2); position: absolute; left: calc(50% - var(--w) / 2); top: calc(1rem + var(--row) * (var(--w) * 4 / 3 + 1.25rem)); width: var(--w); aspect-ratio: 3 / 4; translate: calc(var(--dir) * var(--c) * var(--half)) calc(var(--c) * var(--c) * var(--drop)); rotate: calc(var(--dir) * var(--c) * var(--lean)); animation: deal 240ms var(--ease-settle) calc(var(--i) * 38ms) backwards paused; will-change: translate, rotate; }
+@media (width < 40rem) { .fan-hand { --w: 3.75rem; } }
+.fan-hand[data-open] .fan-card { animation-play-state: running; }
+.fan-hand { --half: min((100cqw - var(--w)) / 2 - 0.5rem, var(--n2) * (var(--w) + 0.5rem) / 2); }
+@container (min-width: 40rem) {
+  .fan-hand { --w: 7.5rem; --drop: 1.75rem; --lean: 14deg; --half: min((100cqw - var(--w)) / 2 - 1.25rem, var(--n1) * (var(--w) + 0.5rem) / 2); height: calc(var(--w) * 4 / 3 + 4.5rem); }
+  .fan-card { --c: var(--c1); top: 1.5rem; }
+}
+@keyframes deal { from { translate: 0 1.5rem; rotate: -9deg; } }
+.fan-card > span { transition: translate 200ms var(--ease-settle), box-shadow 200ms; }
+.fan-card:hover, .fan-card:focus-within { z-index: 2; }
+.fan-card:hover > span, .fan-card:focus-within > span, .fan-card:has(:checked) > span { translate: 0 -0.625rem; }
+@media (prefers-reduced-motion: reduce) { .fan-card { animation: none; } .fan-card > span { transition: none; } }
