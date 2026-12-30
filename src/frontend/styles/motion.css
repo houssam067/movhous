@@ -142,6 +142,44 @@
 /* The save button stays visible on touch screens. */
 .card-save { transition: opacity var(--time-button); }
 
+/*
+ * While the card grows, its picture moves closer inside the frame, and a glint crosses it once, like the beam of a
+ * projector passing over the screen. It plays again only when the pointer comes back.
+ */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .zoom .framed img { transition: opacity 500ms ease-out, scale 700ms var(--ease-settle); }
+  .zoom:is(:hover, :focus-visible, :has(:focus-visible)) .framed img, .zoom-row:is(:hover, :focus-visible, :has(:focus-visible)) .zoom .framed img { scale: 1.06; }
+  .zoom .framed::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(calc(var(--dir) * 105deg), transparent 30%, rgb(255 255 255 / 0.14) 50%, transparent 70%);
+    opacity: 0;
+  }
+  .zoom:is(:hover, :focus-visible, :has(:focus-visible)) .framed::before, .zoom-row:is(:hover, :focus-visible, :has(:focus-visible)) .zoom .framed::before { animation: glint 800ms var(--ease-settle); }
+}
+@keyframes glint {
+  from { opacity: 1; translate: calc(var(--dir) * -100%) 0; }
+  to { opacity: 1; translate: calc(var(--dir) * 100%) 0; }
+}
+
+/*
+ * Further down a page, posters and sections rise as they are scrolled to, rather than on arrival where nobody sees
+ * them. The scroll position drives it, off the main thread. Without support, they are simply there.
+ * The first twelve posters of a grid keep their entrance above; rows (.rail) have their own.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .card-grid > li:nth-child(n + 13), .scroll-in > :not(.rail) {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+
 /* Pictures that are still downloading when the page starts fade in; the others are simply there. */
 img[data-loading] { opacity: 0; }
 img { transition: opacity 500ms ease-out; }

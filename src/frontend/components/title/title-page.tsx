@@ -158,7 +158,7 @@ export async function TitlePage({ type, param, lang, t }: { type: MediaType; par
         </div>
       </div>
 
-      <div className="relative mt-14 space-y-16">
+      <div className="scroll-in relative mt-14 space-y-16">
         <div className="page-x page-width grid gap-12 lg:grid-cols-2">
           <section aria-labelledby="synopsis-heading">
             <h2 id="synopsis-heading" className="type-title mb-4 text-xl sm:text-2xl">{t.title.synopsis}</h2>
