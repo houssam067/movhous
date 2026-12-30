@@ -263,7 +263,7 @@ html[data-theme="light"]:not(:has(.scene-parallax)) .site-header::after { displa
   /* Once the bar itself is there, nothing below it is darkened. */
   opacity: calc(1 - var(--header-solid, 0));
   /* Dark enough behind the words for any artwork, then gone without an edge. */
-  background: linear-gradient(rgb(8 8 8 / 0.9), rgb(8 8 8 / 0.68) 45%, rgb(8 8 8 / 0.24) 76%, transparent);
+  background: linear-gradient(rgb(6 6 8 / 0.9), rgb(6 6 8 / 0.68) 45%, rgb(6 6 8 / 0.24) 76%, transparent);
 }
 
 /* The player's sliders: what was played, then what is already loaded, then the rest. */
