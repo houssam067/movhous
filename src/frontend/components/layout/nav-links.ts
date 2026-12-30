@@ -7,14 +7,15 @@ export interface NavLink {
   icon: IconName;
 }
 
-export const primaryNav: NavLink[] = [
-  { path: "", label: "home", icon: "home" },
-  { path: "/movies", label: "movies", icon: "play" },
-  { path: "/tv", label: "tv", icon: "play" },
-  { path: "/anime", label: "anime", icon: "play" },
-  { path: "/calendar", label: "calendar", icon: "calendar" },
-  { path: "/discover", label: "discover", icon: "compass" },
-  { path: "/my-list", label: "watchlist", icon: "plus" },
+/** `menuIcon` stands beside the page that is open in the menu of wide screens. */
+export const primaryNav: (NavLink & { menuIcon: IconName })[] = [
+  { path: "", label: "home", icon: "home", menuIcon: "home" },
+  { path: "/movies", label: "movies", icon: "play", menuIcon: "film" },
+  { path: "/tv", label: "tv", icon: "play", menuIcon: "tv" },
+  { path: "/anime", label: "anime", icon: "play", menuIcon: "star" },
+  { path: "/calendar", label: "calendar", icon: "calendar", menuIcon: "calendar" },
+  { path: "/discover", label: "discover", icon: "compass", menuIcon: "compass" },
+  { path: "/my-list", label: "watchlist", icon: "plus", menuIcon: "bookmark" },
 ];
 
 /** The profile menu: a person's own lists and the site's extras. */

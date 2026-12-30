@@ -44,8 +44,8 @@ const savesData = () => (navigator as Navigator & { connection?: { saveData?: bo
 /** Measures how fast the visitor's connection answers. Nothing is stored. */
 export function useConnection() {
   const [connection, setConnection] = useState<Connection | null>(null);
-  /** The last answers in milliseconds, newest last, and how many there have been in all. */
-  const [{ history, count }, setAnswers] = useState<{ history: number[]; count: number }>({ history: [], count: 0 });
+  /** The last answers in milliseconds, newest last. */
+  const [history, setHistory] = useState<number[]>([]);
   const [testing, setTesting] = useState(false);
   const running = useRef(false);
 
@@ -67,7 +67,7 @@ export function useConnection() {
     running.current = false;
     setTesting(false);
     const answers = samples.filter((s) => s !== null).map(Math.round);
-    if (answers.length) setAnswers((a) => ({ history: [...a.history, ...answers].slice(-KEEP), count: a.count + answers.length }));
+    if (answers.length) setHistory((before) => [...before, ...answers].slice(-KEEP));
     setConnection((before) => nextConnection(before, samples, navigator.onLine));
   }, []);
   const test = useCallback(() => measure(true), [measure]);
@@ -102,5 +102,5 @@ export function useConnection() {
     return () => clearTimeout(again);
   }, [unsure, test]);
 
-  return { connection, history, count, testing, test };
+  return { connection, history, testing, test };
 }

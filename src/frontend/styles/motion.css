@@ -37,12 +37,15 @@
 .scale-in { animation: scale-in var(--time-card) var(--ease-settle) var(--d, 0ms) backwards; }
 /* Out of focus to sharp, like a projector being adjusted. Only for short lines of text. */
 .focus-in { animation: focus-in 700ms var(--ease-settle) var(--d, 0ms) backwards; }
-/* The colours of the signal line of the connection; layout/ping-signal.tsx moves it. */
+/* The colours of the signal of the connection in layout/ping-signal.tsx. */
 .ping-fast { color: #a5dcf5; }
 .ping-wait { color: #f3c969; }
 .ping-gone { color: #f87171; }
 [data-theme="light"] .lights-up .ping-fast { color: #0b6e99; }
 [data-theme="light"] .lights-up .ping-wait { color: #8a5a00; }
+.gauge-needle { transform-origin: 14px 15px; transition: transform 700ms var(--ease-settle); }
+.gauge-arc { transition: stroke-dashoffset 700ms var(--ease-settle), opacity var(--time-button); }
+@media (prefers-reduced-motion: reduce) { .gauge-needle, .gauge-arc { transition: none; } }
 .ping-figure { animation: ping-figure 260ms var(--ease-settle); }
 @keyframes ping-figure { from { opacity: 0; transform: translateY(35%); } }
 .spinner { animation: spin 900ms linear infinite; }
@@ -183,6 +186,16 @@ img { transition: opacity 500ms ease-out; }
 /* ---------- Navigation ---------- */
 
 .nav-mark { position: absolute; inset: 0; z-index: -1; border-radius: 99px; background: rgb(255 255 255 / 0.2); }
+/* One light for the whole menu. Only what is cut out of it moves, so no word is laid out again. */
+.nav-light { position: absolute; inset: 0; background: rgb(255 255 255 / 0.2); clip-path: inset(0 var(--to, 100%) 0 var(--from, 0px) round 99px); opacity: 0; }
+.nav-pill[data-ready] .nav-light { opacity: 1; transition: clip-path var(--time-card) var(--ease-settle), opacity var(--time-button); }
+.nav-pill[data-ready] .nav-light[data-off] { opacity: 0; }
+.nav-pill[data-ready] .nav-mark { display: none; }
+.nav-item { transition: color var(--time-button), scale var(--time-button) var(--ease-settle); }
+.nav-item:active { scale: 0.95; }
+.nav-icon { animation: nav-icon var(--time-card) var(--ease-spring); }
+@keyframes nav-icon { from { opacity: 0; scale: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .nav-pill[data-ready] .nav-light, .nav-item { transition: none; } .nav-item:active { scale: 1; } .nav-icon { animation: none; } }
 /* Under the language in use. It moves at the press, before the page in the other language arrives. */
 .language-mark { translate: calc(var(--dir) * (var(--at) * 2.25rem + var(--wide, 0rem))) 0; transition: translate var(--time-card) var(--ease-curtain); }
 @media (pointer: coarse) { .language-mark { translate: calc(var(--dir) * (var(--at) * 2.75rem + var(--wide, 0rem))) 0; } }

@@ -1,14 +1,7 @@
-"use client";
-
-import { useEffect, useLayoutEffect, useRef } from "react";
-import type { Connection, ConnectionState } from "@/frontend/lib/connection";
-import { prefersReducedMotion } from "@/frontend/lib/motion";
-import { LINE, linePoints, lineSeconds, pingTime, runFrames } from "@/frontend/lib/ping-line";
+import { speedOf, type Connection, type ConnectionState } from "@/frontend/lib/connection";
+import { LINE, linePoints, pingTime } from "@/frontend/lib/ping-line";
 
 const COLORS: Record<ConnectionState, string> = { fast: "ping-fast", ok: "ping-wait", slow: "ping-wait", offline: "ping-gone" };
-
-/** The point and its tail: size, strength, and how far behind the point each part is, in milliseconds. */
-const TRAIN = [[3.5, 1, 0], [2.75, 0.8, 35], [2.25, 0.6, 70], [2, 0.45, 105], [1.75, 0.3, 140]] as const;
 
 interface Reading { connection: Connection | null; history: number[] }
 
@@ -27,74 +20,27 @@ export function PingLine({ connection, history, large = false, className = "" }:
   );
 }
 
-/**
- * The small live line. A point runs along it, quicker the quicker the connection answers. Only position and opacity
- * move, so the browser does it without work for the page.
- */
-export function PingSignal({ connection, history, count, className }: Reading & { count: number; className: string }) {
-  const line = useRef<HTMLDivElement>(null);
-  const train = useRef<HTMLDivElement>(null);
-  const pulse = useRef<HTMLSpanElement>(null);
-  const before = useRef(count);
-  /** The part of its way the point had reached when the line last changed. */
-  const progress = useRef({ at: 0 });
-  const live = connection !== null && connection.state !== "offline" && history.length > 1;
-  const ms = connection?.ms ?? null;
-
-  // Before paint, or the new shape would show for one frame at its end place.
-  useLayoutEffect(() => {
-    const added = count - before.current;
-    before.current = count;
-    if (added <= 0 || prefersReducedMotion()) return;
-    const from = added === 1 ? `translateX(${LINE.step}px)` : "scaleY(0)";
-    line.current?.animate([{ transform: from }, { transform: "none" }], { duration: 600, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
-  }, [count]);
-
-  useEffect(() => {
-    if (!live || ms === null || prefersReducedMotion() || !train.current) return;
-    const reached = progress.current;
-    const points = linePoints(history);
-    const frames = runFrames(points);
-    const duration = lineSeconds(ms) * 1000;
-    const animations = [...train.current.children].map((part, i) => {
-      const run = part.animate(frames, { duration, iterations: Infinity });
-      run.currentTime = duration * (1 + reached.at) - TRAIN[i][2];
-      return run;
-    });
-    const [x, y] = points[points.length - 1];
-    const place = `translate(${x}px, ${y}px)`;
-    pulse.current?.animate([{ transform: `${place} scale(1)`, opacity: 0.8 }, { transform: `${place} scale(3)`, opacity: 0 }], { duration: 900, delay: 300, easing: "ease-out" });
-    return () => {
-      reached.at = (Number(animations[0].currentTime) % duration) / duration;
-      animations.forEach((run) => run.cancel());
-    };
-  }, [live, ms, history]);
-
+/** A speedometer: the further to the right the needle stands, the quicker the connection answers. */
+export function PingGauge({ connection, className = "" }: { connection: Connection | null; className?: string }) {
+  const state = connection?.state;
+  const speed = speedOf(connection?.ms ?? null);
   return (
-    // Where there is less room, the older end of the line is cut off.
-    <div aria-hidden="true" className={`relative h-5 shrink-0 overflow-hidden ${className}`}>
-      <div className={`absolute right-0 top-0 h-5 w-11 ${connection ? COLORS[connection.state] : ""}`}>
-        <div ref={line} style={{ transformOrigin: `0 ${LINE.low}px` }}><PingLine connection={connection} history={history} className="block h-5 w-11" /></div>
-        {live && (
-          <>
-            <div ref={train}>{TRAIN.map(([size, strength], i) => (
-              <span key={size} data-run className="absolute left-0 top-0 opacity-0"><span className={`block rounded-full ${i ? "bg-current" : "bg-snow"}`} style={{ width: size, height: size, margin: -size / 2, opacity: strength }} /></span>
-            ))}</div>
-            <span ref={pulse} className="absolute -left-0.5 -top-0.5 size-1 rounded-full bg-current opacity-0" />
-          </>
-        )}
-      </div>
-    </div>
+    <svg aria-hidden="true" data-ping={state ?? "waiting"} data-speed={speed} viewBox="0 0 28 18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className={`h-4.5 w-7 shrink-0 ${state && state !== "fast" ? COLORS[state] : "text-snow"} ${className}`}>
+      <path d="M3 15a11 11 0 0 1 22 0" opacity="0.3" />
+      <path d="M3 15a11 11 0 0 1 22 0" pathLength="100" strokeDasharray="100 200" className="gauge-arc" style={{ strokeDashoffset: 100 - speed, opacity: speed ? 1 : 0 }} />
+      <g className="gauge-needle" style={{ transform: `rotate(${speed * 1.8}deg)` }}><path d="M14 15H6.4" strokeWidth="1.8" /></g>
+      <circle cx="14" cy="15" r="1.7" fill="currentColor" stroke="none" />
+    </svg>
   );
 }
 
-/** The time as a figure and its unit, always as wide as three figures. */
+/** The time as a figure with its unit close to it. The place is as wide as three figures, so nothing moves around it. */
 export function PingNumber({ ms, lang }: { ms: number | null; lang: string }) {
   const { figure, unit } = ms === null ? { figure: "–", unit: "" } : pingTime(ms, lang);
   return (
-    <span aria-hidden="true" className="inline-flex items-baseline gap-0.5 tabular-nums">
-      <span key={figure} className="ping-figure min-w-[3ch] text-right">{figure}</span>{" "}
-      <span className="min-w-[1.75em] text-xs text-mute">{unit}</span>
+    <span aria-hidden="true" className="inline-flex min-w-[3.4em] items-baseline gap-1 tabular-nums">
+      <span key={figure} className="ping-figure">{figure}</span>{" "}
+      <span className="text-xs font-medium text-mute">{unit}</span>
     </span>
   );
 }

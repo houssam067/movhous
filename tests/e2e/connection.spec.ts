@@ -14,6 +14,7 @@ test("the header shows the measured time, and says when the connection is slow o
   await expect(line).toHaveAttribute("data-ping", "fast", { timeout: 15_000 });
   await expect(button).toHaveText(/^\d+ ms\s*$/);
   await expect(button).toHaveAccessibleName(/^Connection: \d+ ms, Fast$/);
+  await expect(line).toHaveAttribute("data-speed", /^([6-9]\d|100|5[6-9])$/);
   // The first number does not push anything.
   expect(await button.boundingBox()).toEqual(place);
 
@@ -27,7 +28,7 @@ test("the header shows the measured time, and says when the connection is slow o
 
   await context.setOffline(true);
   await expect(line).toHaveAttribute("data-ping", "offline");
-  await expect(button.locator("[data-run]")).toHaveCount(0);
+  await expect(line).toHaveAttribute("data-speed", "0");
   wait = 0;
   await context.setOffline(false);
   await expect(line).toHaveAttribute("data-ping", "fast", { timeout: 15_000 });

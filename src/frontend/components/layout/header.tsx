@@ -15,6 +15,7 @@ import { useI18n } from "@/frontend/i18n/provider";
 import { AlertsBell, AlertsSheet, UnseenCount } from "./alerts";
 import { ConnectionStatus } from "./connection-status";
 import { LanguageSwitch } from "./language-switch";
+import { MainNav } from "./main-nav";
 import { bottomNav, inSection, isCurrent, personalNav, primaryNav } from "./nav-links";
 import { AccountLinks, ProfileLink, ProfileMenu } from "./profile-menu";
 import { ThemeButton } from "./theme-button";
@@ -92,30 +93,7 @@ export function Header() {
           <Logo />
         </Link>
 
-        <nav aria-label={t.nav.main} className={`ms-2 me-auto hidden lg:block xl:ms-6 ${searching ? "max-[90rem]:invisible" : ""}`}>
-          <ul className="nav-pill flex rounded-full border border-snow/15 p-0.5 text-sm xl:p-1 xl:text-base">
-            {primaryNav.map(({ path, label }) => {
-              const href = `/${lang}${path}`;
-              const current = inSection(pathname, path, lang);
-              return (
-                <li key={label}>
-                  <Link
-                    href={href}
-                    aria-current={current ? "page" : undefined}
-                    className={`relative isolate inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-1.5 transition-colors duration-200 xl:px-3.5 ${
-                      current ? "font-bold text-snow" : "font-medium text-snow/80 hover:bg-snow/10 hover:text-snow"
-                    }`}
-                  >
-                    {current && path === "" && <Icon name="home" filled className="size-4.5 max-xl:hidden" />}
-                    {t.nav[label]}
-                    {/* The browser carries this mark from the old page's link to the new one. */}
-                    {current && <span aria-hidden="true" className="glide nav-mark" style={{ viewTransitionName: "nav-mark" }} />}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+        <MainNav className={`ms-2 me-auto hidden lg:block xl:ms-6 ${searching ? "max-[90rem]:invisible" : ""}`} />
 
         <div className="ms-auto flex items-center gap-1 lg:ms-0">
           <SearchBox open={searching} setOpen={setSearching} />

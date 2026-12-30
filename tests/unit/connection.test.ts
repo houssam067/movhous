@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { median, nextConnection } from "@/frontend/lib/connection";
+import { median, nextConnection, speedOf } from "@/frontend/lib/connection";
 
 describe("connection", () => {
   it("takes the middle answer", () => {
@@ -22,5 +22,11 @@ describe("connection", () => {
     expect(nextConnection(null, [40], false).state).toBe("offline");
     expect(nextConnection(null, [null, null], true)).toMatchObject({ state: "offline", ms: null });
     expect(nextConnection(null, [null, 60], true).state).toBe("fast");
+  });
+
+  it("puts the needle further for a quicker answer, and at zero only without one", () => {
+    expect([10, 30, 1200, 9000, null].map(speedOf)).toEqual([100, 100, 3, 3, 0]);
+    expect(speedOf(60)).toBeGreaterThan(speedOf(250));
+    expect(speedOf(250)).toBeGreaterThan(speedOf(600));
   });
 });

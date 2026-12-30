@@ -8,12 +8,12 @@ import { fmt } from "@/shared/i18n/format";
 import { useI18n } from "@/frontend/i18n/provider";
 import { median } from "@/frontend/lib/connection";
 import { pingTime } from "@/frontend/lib/ping-line";
-import { PingLine, PingNumber, PingSignal } from "./ping-signal";
+import { PingGauge, PingLine, PingNumber } from "./ping-signal";
 
-/** A live signal line with the milliseconds the connection takes to answer. A press opens what that means. */
+/** A small speedometer with the milliseconds the connection takes to answer. A press opens what that means. */
 export function ConnectionStatus({ className = "" }: { className?: string }) {
   const { lang, t } = useI18n();
-  const { connection, history, count, testing, test } = useConnection();
+  const { connection, history, testing, test } = useConnection();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -37,10 +37,10 @@ export function ConnectionStatus({ className = "" }: { className?: string }) {
         aria-controls={id}
         onClick={() => setOpen(!open)}
         dir="ltr"
-        className="inline-flex h-11 min-w-11 items-center justify-center gap-1 whitespace-nowrap rounded-full px-2 text-sm max-sm:px-1 max-[359px]:px-0 font-semibold transition-colors hover:bg-snow/15"
+        className="inline-flex h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-2 text-sm max-sm:px-1 max-[359px]:px-0 font-semibold transition-colors hover:bg-snow/15"
       >
         {/* The narrowest phones have room for one of the two. */}
-        <PingSignal connection={connection} history={history} count={count} className={`w-7 sm:w-8 xl:w-11 ${state === "offline" ? "" : "max-[359px]:hidden"}`} />
+        <PingGauge connection={connection} className={state === "offline" ? "" : "max-[359px]:hidden"} />
         {state === "offline" ? <span aria-hidden="true" className="max-[359px]:hidden">{t.connection.states.offline}</span> : <PingNumber ms={connection?.ms ?? null} lang={lang} />}{" "}
         {state === "slow" && <span aria-hidden="true" className="max-xl:hidden">{t.connection.states.slow}</span>}
       </button>

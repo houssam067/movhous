@@ -18,6 +18,17 @@ export interface Connection {
   slowInARow: number;
 }
 
+/** Where the needle of the speedometer ends: as quick as a home connection gets, and so slow that more says nothing. */
+const FULL_AT = 30;
+const EMPTY_AT = 1_200;
+
+/** The place of the needle from 0 to 100. Each doubling of the time is the same step down; 0 is only for no answer. */
+export function speedOf(ms: number | null): number {
+  if (ms === null) return 0;
+  const part = Math.log(EMPTY_AT / Math.max(FULL_AT, ms)) / Math.log(EMPTY_AT / FULL_AT);
+  return Math.max(3, Math.round(part * 100));
+}
+
 export function median(values: number[]): number | null {
   if (!values.length) return null;
   const sorted = values.toSorted((a, b) => a - b);
