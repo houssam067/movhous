@@ -661,7 +661,8 @@ export function FilmPlayer({ title, imdbId, name, line, playable, episode, previ
                 dir={subtitleLang === "ar" ? "rtl" : "ltr"}
                 data-subtitles
                 style={{ "--subtitle-scale": { small: 0.8, medium: 1, large: 1.3 }[settings.subtitleSize] } as CSSProperties}
-                className={`subtitle pointer-events-none absolute inset-x-[6%] text-center text-snow transition-[bottom] duration-200 ${settings.subtitlePosition === "top" ? (hidden ? "top-[5%]" : "top-14 sm:top-24") : hidden ? "bottom-[5%]" : "bottom-19 sm:bottom-31"}`}
+                className={`subtitle pointer-events-none absolute inset-x-[6%] text-center text-snow transition-[bottom] duration-200 ${settings.subtitlePosition === "top" ? (hidden ? "top-[5%]" : "top-14 sm:top-24") : hidden ? "bottom-[5%]" : "bottom-19 sm:bottom-31"
+                  }`}
               >
                 {subtitles.lines.map((line, i) => (
                   <p key={i}>
@@ -816,49 +817,47 @@ export function FilmPlayer({ title, imdbId, name, line, playable, episode, previ
           </div>
         )}
         {embed && outside !== null && ownSubtitles && (
-          <>
-            <div role="group" aria-label={t.film.subtitles} className="mx-auto mt-3 flex w-[min(100%-clamp(2rem,8vw,8rem),80svh*16/9)] flex-wrap items-center gap-2">
-              <span className="mr-1 text-mute">{t.film.subtitles}</span>
+          <div role="group" aria-label={t.film.subtitles} className="mx-auto mt-3 flex w-[min(100%-clamp(2rem,8vw,8rem),80svh*16/9)] flex-wrap items-center gap-2">
+            <span className="mr-1 text-mute">{t.film.subtitles}</span>
+            <button
+              type="button"
+              className={chip}
+              aria-pressed={embedLang === null && !selectedApiTrack && !subtitleConfig?.subUrl}
+              onClick={() => {
+                void handleSelectApiTrack(null);
+                handleApplySubtitleConfig(null);
+                savePlayerSettings({ subtitles: "off" });
+              }}
+            >
+              {t.film.off}
+            </button>
+            {SUBTITLE_LANGS.map((code) => (
               <button
+                key={code}
                 type="button"
                 className={chip}
-                aria-pressed={embedLang === null && !selectedApiTrack && !subtitleConfig?.subUrl}
+                aria-pressed={embedLang === code && !selectedApiTrack && !subtitleConfig?.subUrl}
                 onClick={() => {
                   void handleSelectApiTrack(null);
-                  handleApplySubtitleConfig(null);
-                  savePlayerSettings({ subtitles: "off" });
+                  handleApplySubtitleConfig({ dsLang: code });
+                  savePlayerSettings({ subtitles: code });
                 }}
               >
-                {t.film.off}
+                {t.film.languages[code]}
               </button>
-              {SUBTITLE_LANGS.map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  className={chip}
-                  aria-pressed={embedLang === code && !selectedApiTrack && !subtitleConfig?.subUrl}
-                  onClick={() => {
-                    void handleSelectApiTrack(null);
-                    handleApplySubtitleConfig({ dsLang: code });
-                    savePlayerSettings({ subtitles: code });
-                  }}
-                >
-                  {t.film.languages[code]}
-                </button>
-              ))}
-              {apiTracks.map((track) => (
-                <button
-                  key={track.id}
-                  type="button"
-                  className={chip}
-                  aria-pressed={selectedApiTrack?.id === track.id}
-                  onClick={() => void handleSelectApiTrack(track)}
-                >
-                  {track.label}
-                </button>
-              ))}
-            </div>
-          </>
+            ))}
+            {apiTracks.map((track) => (
+              <button
+                key={track.id}
+                type="button"
+                className={chip}
+                aria-pressed={selectedApiTrack?.id === track.id}
+                onClick={() => void handleSelectApiTrack(track)}
+              >
+                {track.label}
+              </button>
+            ))}
+          </div>
         )}
         {ownSubtitles && !available.length && !apiTracks.length && !subtitleConfig?.subUrl && (
           <p className="mx-auto mt-3 w-[min(100%-clamp(2rem,8vw,8rem),80svh*16/9)] text-mute">{t.film.noSubtitles}</p>

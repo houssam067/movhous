@@ -61,8 +61,8 @@ export default async function WatchPage({ params }: Props) {
   const seasonRefs: EpisodeRef[] =
     at && season?.episodes?.length
       ? season.episodes
-        .map((e) => ({ season: at.season, episode: e.number }))
-        .sort((a, b) => a.episode - b.episode)
+          .map((e) => ({ season: at.season, episode: e.number }))
+          .sort((a, b) => a.episode - b.episode)
       : [];
   const navOrder = free?.type === "tv" ? order : seasonRefs;
 
@@ -85,11 +85,12 @@ export default async function WatchPage({ params }: Props) {
     free?.type === "tv"
       ? order
       : title.seasons.flatMap((s) => {
-        const count = s.number === at?.season && season?.episodes?.length
-          ? Math.max(s.episodeCount, ...season.episodes.map((e) => e.number))
-          : s.episodeCount;
-        return Array.from({ length: Math.max(0, count) }, (_, i) => ({ season: s.number, episode: i + 1 }));
-      });
+          const count =
+            s.number === at?.season && season?.episodes?.length
+              ? Math.max(s.episodeCount, ...season.episodes.map((e) => e.number))
+              : s.episodeCount;
+          return Array.from({ length: Math.max(0, count) }, (_, i) => ({ season: s.number, episode: i + 1 }));
+        });
 
   return (
     <main id="content" tabIndex={-1} className="relative isolate pb-20 outline-none">

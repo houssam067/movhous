@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import type { SubtitleLang } from "@/shared/config/films";
 import { parseSubtitles, type Cue } from "@/frontend/lib/subtitles";
 
-/** Files already read, so switching back and forth does not download them again. */
 const files = new Map<string, Promise<Cue[]>>();
 
 function readCues(file: string): Promise<Cue[]> {
@@ -35,10 +34,6 @@ export async function readExternalCues(url: string): Promise<Cue[]> {
   return request;
 }
 
-/**
- * Lets the browser keep the subtitles in step with the picture, whatever the speed or the jump, and gives back the
- * lines to draw. A positive `delay` shows them later. Supports static files, uploaded cues, and API subtitle URLs.
- */
 export function useSubtitles(
   video: RefObject<HTMLVideoElement | null>,
   lang: SubtitleLang | null,
@@ -94,7 +89,7 @@ export function useSubtitles(
           const start = Math.max(0, cues[i].start + delay);
           const end = Math.max(0, cues[i].end + delay);
           if (end >= cue.startTime) [cue.endTime, cue.startTime] = [end, start];
-          else[cue.startTime, cue.endTime] = [start, end];
+          else [cue.startTime, cue.endTime] = [start, end];
         });
         track.addEventListener("cuechange", show);
         el.addEventListener("webkitbeginfullscreen", enter);

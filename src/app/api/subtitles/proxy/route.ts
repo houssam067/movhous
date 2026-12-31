@@ -1,5 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 
+const ALLOWED_HOSTS = new Set([
+  "sub.wyzie.io",
+  "wyzie.io",
+  "opensubtitles.org",
+  "www.opensubtitles.org",
+  "dl.opensubtitles.org",
+  "static.opensubtitles.org",
+]);
+
+function isAllowedHost(url: URL): boolean {
+  const host = url.hostname.toLowerCase();
+  return (
+    ALLOWED_HOSTS.has(host) ||
+    host.endsWith(".wyzie.io") ||
+    host.endsWith(".opensubtitles.org")
+  );
+}
+
 function srtToVtt(raw: string): string {
   const normalized = raw.replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
   if (normalized.startsWith("WEBVTT")) return normalized;
@@ -24,7 +42,18 @@ export async function GET(req: NextRequest) {
     return new NextResponse("Unsupported protocol", { status: 400 });
   }
 
-  const upstream = await fetch(parsed.toString(), { next: { revalidate: 3600 } });
+  if (!isAllowedHost(parsed)) {
+    return new NextResponse("Disallowed subtitle host", { status: 403 });
+  }
+
+  const upstream = await fetch(parsed.toString(), {
+    headers: {
+      "User-Agent": "Mozilla/5.0",
+      Accept: "text/vtt,text/plain,*/*",
+    },
+    next: { revalidate: 3600 },
+  });
+
   if (!upstream.ok) {
     return new NextResponse("Upstream subtitle fetch failed", { status: upstream.status });
   }

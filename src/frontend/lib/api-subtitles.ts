@@ -27,7 +27,10 @@ export async function fetchApiSubtitles(params: {
   }
 
   const res = await fetch(`/api/subtitles?${query}`, { signal: params.signal });
-  if (!res.ok) return [];
+  if (!res.ok) {
+    console.warn(`[subtitles] /api/subtitles returned ${res.status}`);
+    return [];
+  }
 
   const data = (await res.json()) as { tracks?: ApiSubtitleTrack[] };
   return Array.isArray(data.tracks) ? data.tracks.filter((t) => Boolean(t?.url)) : [];

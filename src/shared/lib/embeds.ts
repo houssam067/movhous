@@ -5,6 +5,7 @@ import type { MediaType } from "@/shared/types/title";
 export interface ProviderCatalogEntry {
   id: CatalogEmbedProvider;
   name: string;
+  quality?: "4K" | "HD";
   movieEmbedTemplate: string;
   episodeEmbedTemplate: string;
   enabled: boolean;
@@ -13,16 +14,8 @@ export interface ProviderCatalogEntry {
 export const AUTHORIZED_PROVIDER_CATALOGS: readonly ProviderCatalogEntry[] = [
   { id: "vidapi", name: "VidAPI", movieEmbedTemplate: "https://vaplayer.ru/embed/movie/{tmdbId}", episodeEmbedTemplate: "https://vaplayer.ru/embed/tv/{tmdbId}/{season}/{episode}", enabled: true },
   { id: "vidlink", name: "VidLink", movieEmbedTemplate: "https://vidlink.pro/movie/{tmdbId}?primaryColor=f2295b", episodeEmbedTemplate: "https://vidlink.pro/tv/{tmdbId}/{season}/{episode}", enabled: true },
-  { id: "embed-su", name: "Embed.su", movieEmbedTemplate: "https://embed.su/embed/movie/{tmdbId}", episodeEmbedTemplate: "https://embed.su/embed/tv/{tmdbId}/{season}/{episode}", enabled: true },
   { id: "vidsrc", name: "VidSrc", movieEmbedTemplate: "https://vidsrc.io/embed/movie/{tmdbId}", episodeEmbedTemplate: "https://vidsrc.io/embed/tv/{tmdbId}/{season}/{episode}", enabled: true },
-  { id: "autoembed", name: "AutoEmbed", movieEmbedTemplate: "https://player.autoembed.app/embed/movie/{tmdbId}", episodeEmbedTemplate: "https://player.autoembed.app/embed/tv/{tmdbId}/{season}/{episode}", enabled: true },
-  { id: "superembed", name: "SuperEmbed", movieEmbedTemplate: "https://multiembed.mov/directstream.php?video_id={tmdbId}&tmdb=1", episodeEmbedTemplate: "https://multiembed.mov/directstream.php?video_id={tmdbId}&tmdb=1&s={season}&e={episode}", enabled: true },
-  { id: "vidsrc-me", name: "VidSrc.me", movieEmbedTemplate: "https://vidsrc.me/embed/movie?tmdb={tmdbId}", episodeEmbedTemplate: "https://vidsrc.me/embed/tv?tmdb={tmdbId}&season={season}&episode={episode}", enabled: true },
-  { id: "vidsrc-cc", name: "VidSrc.cc", movieEmbedTemplate: "https://vidsrc.cc/v2/embed/movie/{tmdbId}", episodeEmbedTemplate: "https://vidsrc.cc/v2/embed/tv/{tmdbId}/{season}/{episode}", enabled: true },
-  { id: "vidsrc-net", name: "VidSrc.net", movieEmbedTemplate: "https://vidsrc.net/embed/movie?tmdb={tmdbId}", episodeEmbedTemplate: "https://vidsrc.net/embed/tv?tmdb={tmdbId}&season={season}&episode={episode}", enabled: true },
   { id: "yapgrid", name: "YapGrid", movieEmbedTemplate: "https://yapgrid.com/embed/movie/{tmdbId}", episodeEmbedTemplate: "https://yapgrid.com/embed/tv/{tmdbId}/{season}/{episode}", enabled: true },
-  { id: "autoembed-cc", name: "AutoEmbed.cc", movieEmbedTemplate: "https://player.autoembed.cc/embed/movie/{imdbId}", episodeEmbedTemplate: "https://player.autoembed.cc/embed/tv/{imdbId}/{season}/{episode}", enabled: true },
-  { id: "smashystream", name: "SmashyStream", movieEmbedTemplate: "https://player.smashy.stream/movie/{tmdbId}", episodeEmbedTemplate: "https://player.smashy.stream/tv/{tmdbId}?s={season}&e={episode}", enabled: true },
 ];
 
 export interface EmbedCheckContext {
@@ -54,6 +47,7 @@ export interface EmbedCandidate {
   provider: EmbedProvider;
   label: string;
   url: string;
+  quality?: "4K" | "HD";
 }
 
 export type VaplayerCandidate = EmbedCandidate;
@@ -154,14 +148,14 @@ export function catalogEmbedCandidates(
   const list: EmbedCandidate[] = [];
   const seen = new Set<string>();
 
-  const push = (provider: EmbedProvider, label: string, url: string | null) => {
+  const push = (provider: EmbedProvider, label: string, url: string | null, quality?: "4K" | "HD") => {
     if (!url || seen.has(url)) return;
     seen.add(url);
-    list.push({ provider, label, url });
+    list.push({ provider, label, url, ...(quality ? { quality } : {}) });
   };
 
   if (embed.provider === "vaplayer" || embed.provider === "vidapi") {
-    const primary = fallbackImdb ?? tmdbId ?? embed.id;
+    const primary = tmdbId ?? fallbackImdb ?? embed.id;
     push(
       "vaplayer",
       `VidAPI (${primary})`,
@@ -186,16 +180,18 @@ export function catalogEmbedCandidates(
       season: options.season,
       episode: options.episode,
     });
-    push(entry.id, entry.name, url);
+    const label = entry.quality ? `${entry.name} (${entry.quality})` : entry.name;
+    push(entry.id, label, url, entry.quality);
   }
 
   return list;
 }
 
-export const EMBED_ORIGINS: Record<EmbedProvider, { name: string; origin: string; id: RegExp }> = {
+export const EMBED_ORIGINS: Record<EmbedProvider, { name: string; origin: string; id: RegExp; quality?: "4K" | "HD" }> = {
   youtube: { name: "YouTube", origin: "https://www.youtube-nocookie.com", id: /^[\w-]{11}$/ },
   vimeo: { name: "Vimeo", origin: "https://player.vimeo.com", id: /^\d+$/ },
   vaplayer: { name: "VAPlayer", origin: "https://vaplayer.ru", id: ID_RE },
+  bingeapi: { name: "BingeAPI", origin: "https://bingeapi.st", id: ID_RE, quality: "4K" },
   vidsrc: { name: "VidSrc", origin: "https://vidsrc.io", id: ID_RE },
   "vidsrc-me": { name: "VidSrc.me", origin: "https://vidsrc.me", id: ID_RE },
   "embed-su": { name: "Embed.su", origin: "https://embed.su", id: ID_RE },

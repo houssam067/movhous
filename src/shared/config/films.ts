@@ -1,13 +1,5 @@
 import type { MediaType } from "@/shared/types/title";
 
-/**
- * Everything that can be watched in full on the site.
- *
- * A title belongs here only when its licence has been checked at `source`: public domain, an open licence, or
- * written permission from whoever owns it. A working address or an embed code is not a permission.
- * docs/PLAYBACK.md explains how to add one.
- */
-
 export const SUBTITLE_LANGS = ["ar", "en"] as const;
 export type SubtitleLang = (typeof SUBTITLE_LANGS)[number];
 
@@ -23,6 +15,7 @@ export interface SubtitleTrack {
 }
 
 export type CatalogEmbedProvider =
+  | "bingeapi"
   | "vidsrc"
   | "vidsrc-me"
   | "embed-su"
@@ -40,7 +33,6 @@ export type EmbedProvider = "youtube" | "vimeo" | "vaplayer" | CatalogEmbedProvi
 
 export interface Embed {
   provider: EmbedProvider;
-  /** Provider upload ID, or IMDb ("tt...") / TMDB numeric ID for catalog embeds. */
   id: string;
   tmdbId?: string | number | null;
   imdbId?: string | null;
@@ -68,7 +60,11 @@ export interface FreeTitle {
   id: number;
   licence: Licence;
 }
-export interface FreeFilm extends FreeTitle, Playable { type: "movie" }
+
+export interface FreeFilm extends FreeTitle, Playable {
+  type: "movie";
+}
+
 export interface FreeSeries extends FreeTitle {
   type: "tv";
   seasons: Record<number, Record<number, Playable>>;
@@ -84,15 +80,36 @@ function commons(folder: string, file: string, heights: number[]): VideoSource[]
     { src: `${base}.360p.mpeg4.mov`, type: 'video/quicktime; codecs="mp4v"', height: 360 },
   ];
 }
-const commonsPage = (file: string) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replaceAll(" ", "_"))}`;
 
-const CC = (kind: string, version: string) => ({ name: `CC ${kind.toUpperCase()} ${version}`, url: `https://creativecommons.org/licenses/${kind}/${version}/` });
-const PUBLIC_DOMAIN_US = { name: "Public domain (US)", url: "https://creativecommons.org/publicdomain/mark/1.0/", usOnly: true };
+const commonsPage = (file: string) =>
+  `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replaceAll(" ", "_"))}`;
 
-const both = (slug: string): Playable["subtitles"] => ({ ar: { file: `${slug}.ar.srt` }, en: { file: `${slug}.en.srt` } });
-const english = (slug: string): Playable["subtitles"] => ({ en: { file: `${slug}.en.srt` } });
+const CC = (kind: string, version: string) => ({
+  name: `CC ${kind.toUpperCase()} ${version}`,
+  url: `https://creativecommons.org/licenses/${kind}/${version}/`,
+});
 
-const film = (id: number, playable: Playable, licence: Licence): FreeFilm => ({ type: "movie", id, ...playable, licence });
+const PUBLIC_DOMAIN_US = {
+  name: "Public domain (US)",
+  url: "https://creativecommons.org/publicdomain/mark/1.0/",
+  usOnly: true,
+};
+
+const both = (slug: string): Playable["subtitles"] => ({
+  ar: { file: `${slug}.ar.srt` },
+  en: { file: `${slug}.en.srt` },
+});
+
+const english = (slug: string): Playable["subtitles"] => ({
+  en: { file: `${slug}.en.srt` },
+});
+
+const film = (id: number, playable: Playable, licence: Licence): FreeFilm => ({
+  type: "movie",
+  id,
+  ...playable,
+  licence,
+});
 
 const SINTEL = "Sintel movie 4K.webm";
 const TEARS = "Tears of Steel in 4k - Official Blender Foundation release.webm";
@@ -106,7 +123,10 @@ const GENERAL = "The General (1926).webm";
 
 const PIONEER = "pioneer.one.season1.720p.x264-vodo/Pioneer.One.SEASON1.720p.x264-VODO";
 const THE_SCENE = "https://archive.org/download/the_scene_season_1";
-const sceneEpisode = (path: string, base = THE_SCENE): Playable => ({ sources: [{ src: `${base}/${path}`, type: "video/mp4", height: 480 }], subtitles: {} });
+const sceneEpisode = (path: string, base = THE_SCENE): Playable => ({
+  sources: [{ src: `${base}/${path}`, type: "video/mp4", height: 480 }],
+  subtitles: {},
+});
 
 export const FREE_TITLES: readonly (FreeFilm | FreeSeries)[] = [
   film(4808, { sources: commons("d/dc", CHARADE, [480, 240]), subtitles: both("charade") }, { ...PUBLIC_DOMAIN_US, credit: "Universal Pictures, 1963", source: commonsPage(CHARADE) }),
@@ -117,10 +137,15 @@ export const FREE_TITLES: readonly (FreeFilm | FreeSeries)[] = [
     id: 33050,
     licence: { ...CC("by-nc-sa", "4.0"), credit: "Josh Bernhard and Bracey Smith, VODO", source: "https://archive.org/details/pioneer.one.season1.720p.x264-vodo" },
     seasons: {
-      1: Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [n, {
-        sources: [{ src: `https://archive.org/download/${PIONEER}/Pioneer.One.S01E0${n}.720p.x264-VODO.mp4`, type: "video/mp4", height: 480 }],
-        subtitles: english(`pioneer-one-s1e${n}`),
-      }])),
+      1: Object.fromEntries(
+        [1, 2, 3, 4, 5, 6].map((n) => [
+          n,
+          {
+            sources: [{ src: `https://archive.org/download/${PIONEER}/Pioneer.One.S01E0${n}.720p.x264-VODO.mp4`, type: "video/mp4", height: 480 }],
+            subtitles: english(`pioneer-one-s1e${n}`),
+          },
+        ]),
+      ),
     },
   },
   {
