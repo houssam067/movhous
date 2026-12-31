@@ -12,13 +12,13 @@
 @custom-variant short (@media (max-height: 30rem) and (orientation: landscape));
 
 @theme {
-  --color-ink: #080808;
-  --color-pit: #141414;
-  --color-card: #1b1b1b;
-  --color-raise: #262626;
-  --color-line: #292929;
-  --color-mute: #b3b3b3;
-  --color-snow: #ffffff;
+  --color-ink: #060608;
+  --color-pit: #0f0f13;
+  --color-card: #17171c;
+  --color-raise: #222229;
+  --color-line: #2a2a32;
+  --color-mute: #a9a9b3;
+  --color-snow: #f5f5f7;
   --color-accent: #e50914;
   --color-accent-hot: #f6121d;
   --color-accent-deep: #8f0a11;
@@ -49,13 +49,13 @@
 }
 [data-theme="light"] .lights-down {
   color-scheme: dark;
-  --color-ink: #080808;
-  --color-pit: #141414;
-  --color-card: #1b1b1b;
-  --color-raise: #262626;
-  --color-line: #292929;
-  --color-mute: #b3b3b3;
-  --color-snow: #ffffff;
+  --color-ink: #060608;
+  --color-pit: #0f0f13;
+  --color-card: #17171c;
+  --color-raise: #222229;
+  --color-line: #2a2a32;
+  --color-mute: #a9a9b3;
+  --color-snow: #f5f5f7;
   --color-accent: #e50914;
   --color-accent-hot: #f6121d;
 }
@@ -205,9 +205,37 @@ dialog { color: inherit; }
 /* The tight spacing also applies after the last digit, which would push it over the edge on the right. */
 [dir="rtl"] .rank-number { margin-inline-start: 0.06em; }
 
-/* Pages without a large picture get a little light from above, or they would be one flat black. */
-.page-light { background: radial-gradient(ellipse 80% 16rem at 35% 16rem, #171717, transparent) no-repeat; }
-[dir="rtl"] .page-light { background-image: radial-gradient(ellipse 80% 16rem at 65% 16rem, #171717, transparent); }
+/* Pages without a large picture get a projector's beam from above, or they would be one flat black. */
+.page-light {
+  background:
+    radial-gradient(ellipse 70% 22rem at 35% 12rem, rgb(120 130 170 / 0.09), transparent 70%) no-repeat,
+    radial-gradient(ellipse 60% 18rem at 35% 14rem, #15151b, transparent) no-repeat;
+}
+[dir="rtl"] .page-light {
+  background-image:
+    radial-gradient(ellipse 70% 22rem at 65% 12rem, rgb(120 130 170 / 0.09), transparent 70%),
+    radial-gradient(ellipse 60% 18rem at 65% 14rem, #15151b, transparent);
+}
+
+/*
+ * The screening room: the corners of the window fall off into darkness, and a still layer of film grain
+ * keeps large black areas from looking like a flat fill. Both stay in the evening only, and never catch the pointer.
+ */
+html:not([data-theme="light"]) body::before,
+html:not([data-theme="light"]) body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+html:not([data-theme="light"]) body::before {
+  background: radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgb(0 0 0 / 0.42));
+}
+html:not([data-theme="light"]) body::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.045;
+}
 [data-theme="light"] .page-light { background: none; }
 /* Without a large picture there is nothing for the header to float on. */
 html[data-theme="light"]:not(:has(.scene-parallax)) .site-header::before { opacity: 1; }
@@ -235,7 +263,7 @@ html[data-theme="light"]:not(:has(.scene-parallax)) .site-header::after { displa
   /* Once the bar itself is there, nothing below it is darkened. */
   opacity: calc(1 - var(--header-solid, 0));
   /* Dark enough behind the words for any artwork, then gone without an edge. */
-  background: linear-gradient(rgb(8 8 8 / 0.9), rgb(8 8 8 / 0.68) 45%, rgb(8 8 8 / 0.24) 76%, transparent);
+  background: linear-gradient(rgb(6 6 8 / 0.9), rgb(6 6 8 / 0.68) 45%, rgb(6 6 8 / 0.24) 76%, transparent);
 }
 
 /* The player's sliders: what was played, then what is already loaded, then the rest. */
