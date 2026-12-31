@@ -2,7 +2,7 @@
 
 Discover films and TV series through their official trailers, in English and Arabic.
 
-The site was called Rideau at first, and the names of its storage, database and container still are. It has no analytics and no tracking, and an account is optional. The only full films on it are a few that everyone may watch and share: silent classics in the public domain and open films.
+The site was called Rideau at first, and the names of its storage, database and container still are. It counts visits with Vercel Web Analytics, which uses no cookies, and an account is optional. The only full films on it are a few that everyone may watch and share: silent classics in the public domain and open films.
 
 - A homepage with a rotating hero, Top 10 rows and Continue Watching Trailers
 - Ten films and a series to watch in full, with Arabic and English subtitles where they exist

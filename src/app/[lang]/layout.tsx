@@ -7,6 +7,7 @@ import { AccountSync } from "@/frontend/components/account/sync";
 import { MotionProvider } from "@/frontend/components/motion/motion-provider";
 import { Touches } from "@/frontend/components/motion/touches";
 import { Toaster } from "@/frontend/components/ui/toaster";
+import { VisitCounter } from "@/frontend/components/visit-counter";
 import { getDictionary } from "@/shared/i18n";
 import { isLocale, isRtl } from "@/shared/i18n/config";
 import { I18nProvider } from "@/frontend/i18n/provider";
@@ -75,6 +76,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <AccountSync signedIn={jar.has(SESSION_COOKIE)} />
           </MotionProvider>
         </I18nProvider>
+        <VisitCounter />
       </body>
     </html>
   );

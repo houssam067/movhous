@@ -781,7 +781,7 @@ export const en = {
   },
   privacy: {
     title: "Privacy",
-    intro: "What this site keeps, where, and for how long. There is no advertising, no analytics and no tracking. This page describes how the site works; it is not legal advice.",
+    intro: "What this site keeps, where, and for how long. There is no advertising. We count visits with Vercel Web Analytics, which uses no cookies. This page describes how the site works; it is not legal advice.",
     contactTitle: "Contact",
     contactText: "Questions about your data, or a request you cannot make on your account page:",
     contactMissing: "The person who runs this site has not entered a contact address yet.",
@@ -853,7 +853,7 @@ export const en = {
     dataText: "Titles, synopses, ratings, images and video listings come from The Movie Database (TMDB). The services behind the “Watch” button come from JustWatch, through TMDB. Trailers are played by YouTube. The full films come from Wikimedia Commons and the Internet Archive, and each one shows its licence under the player.",
     privacyMore: "Read the privacy page",
     privacyTitle: "Your privacy",
-    privacyText: "There is no analytics and no tracking. Without an account, your lists stay in this browser. With one, they are kept in this site’s own database, and you can download or delete them at any time.",
+    privacyText: "We count visits with Vercel Web Analytics, which uses no cookies. Without an account, your lists stay in this browser. With one, they are kept in this site’s own database, and you can download or delete them at any time.",
   },
 };
 
