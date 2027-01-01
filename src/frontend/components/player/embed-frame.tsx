@@ -29,8 +29,6 @@ interface Props {
   onSelectCandidate?: (candidate: EmbedCandidate) => void;
 }
 
-const PROGRESS_STORAGE_PREFIX = "movhous:embed-progress:";
-
 export function EmbedFrame({
   title,
   episode,
@@ -124,31 +122,6 @@ export function EmbedFrame({
       setIndex(matchIndex);
     }
   }, [selectedUrl, candidates, index]);
-
-  useEffect(() => {
-    const onMessage = (event: MessageEvent) => {
-      const data = event.data;
-      if (!data || typeof data !== "object" || data.type !== "PLAYER_EVENT") return;
-      const payload = data.data as
-        | {
-          player_status?: string;
-          player_progress?: number;
-          player_info?: { imdb?: string | null; tmdb?: string | number | null };
-        }
-        | undefined;
-      if (!payload) return;
-
-      if (payload.player_status === "playing" && typeof payload.player_progress === "number") {
-        const keyId = payload.player_info?.imdb || payload.player_info?.tmdb || title.id;
-        try {
-          localStorage.setItem(`${PROGRESS_STORAGE_PREFIX}${keyId}`, String(payload.player_progress));
-        } catch { }
-      }
-    };
-
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
-  }, [title.id]);
 
   const active = candidates[index];
   const src =

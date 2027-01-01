@@ -67,13 +67,13 @@ export async function checkSiteUser(address) {
 }
 
 /** The value goes in through the input of the command, where no list of programs shows it. */
-function toVercel(name, value) {
+export function toVercel(name, value) {
   const { status, error } = spawnSync(`npx --yes vercel env add ${name} --environment production --force --sensitive --yes`, { cwd: ROOT, input: value, stdio: ["pipe", "ignore", "pipe"], shell: true });
   if (error || status) throw new Error(`Vercel did not take ${name}. Run "npx vercel login", then this command again.`);
 }
 
 /** Asks a question. What is typed after a secret one is not shown. */
-function ask(question, secret) {
+export function ask(question, secret) {
   const quiet = new Writable({ write: (chunk, _, done) => done() });
   const input = createInterface({ input: process.stdin, output: secret ? quiet : process.stdout, terminal: process.stdin.isTTY });
   if (secret) process.stdout.write(question);
@@ -89,7 +89,7 @@ function ask(question, secret) {
 }
 
 /** An error may repeat the address, so the password in it is taken out. */
-const safe = (error) => String(error?.message || error?.code || error).replace(/:\/\/[^@\s]*@/g, "://…@");
+export const safe = (error) => String(error?.message || error?.code || error).replace(/:\/\/[^@\s]*@/g, "://…@");
 
 async function run() {
   console.log("At Neon, press Connect, show the password, and copy the address of the owner.\n");

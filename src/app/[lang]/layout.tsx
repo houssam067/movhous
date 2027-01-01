@@ -7,6 +7,7 @@ import { AccountSync } from "@/frontend/components/account/sync";
 import { MotionProvider } from "@/frontend/components/motion/motion-provider";
 import { Touches } from "@/frontend/components/motion/touches";
 import { Toaster } from "@/frontend/components/ui/toaster";
+import { ForgetOldRecords } from "@/frontend/components/old-records";
 import { VisitCounter } from "@/frontend/components/visit-counter";
 import { getDictionary } from "@/shared/i18n";
 import { isLocale, isRtl } from "@/shared/i18n/config";
@@ -74,6 +75,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           </MotionProvider>
         </I18nProvider>
         <VisitCounter />
+        <ForgetOldRecords />
       </body>
     </html>
   );

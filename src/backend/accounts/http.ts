@@ -1,5 +1,6 @@
 import "server-only";
 import { TRAP, type AccountErrorCode } from "@/shared/lib/account";
+import { alertLater, kindOf } from "@/backend/alert";
 import { AccountError } from "./errors";
 import { tokenOf, userOf, type User } from "./session";
 
@@ -60,6 +61,7 @@ async function guarded(run: () => Promise<Response>): Promise<Response> {
     if (error instanceof AccountError) return answer({ error: error.code }, { status: STATUS[error.code] });
     // The whole error may hold an email or a hash, so only its kind is written down.
     console.error(`[accounts] ${(error as { code?: string }).code ?? (error as Error).name}`);
+    alertLater("accounts", kindOf(error));
     return answer({ error: "off" }, { status: STATUS.off });
   }
 }

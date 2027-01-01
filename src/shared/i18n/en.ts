@@ -793,7 +793,7 @@ export const en = {
   },
   privacy: {
     title: "Privacy",
-    intro: "What this site keeps, where, and for how long. There is no advertising. We count visits with Vercel Web Analytics, which uses no cookies. This page describes how the site works; it is not legal advice.",
+    intro: "What this site keeps, where, and for how long. The site itself has no advertising. We count visits with Vercel Web Analytics, which uses no cookies. This page describes how the site works; it is not legal advice.",
     contactTitle: "Contact",
     contactText: "Questions about your data, or a request you cannot make on your account page:",
     sections: [
@@ -814,18 +814,24 @@ export const en = {
       ] },
       { title: "Your choices", text: [
         "On your account page you can download everything your account holds, and delete the account. Deleting removes the account, its profiles and their lists from the database at once.",
-        "The database may be copied, to recover from a failure. The copying tool of this site keeps the 14 newest copies, so a deleted account can remain in an older copy until newer ones take its place.",
+        "Neon, the company that runs the database, can bring back an earlier state after a failure. A deleted account can therefore remain in that history for hours or days, until it is overwritten.",
       ] },
       { title: "TMDB", text: [
-        "Titles, pictures and dates come from The Movie Database (TMDB). This site’s server asks for the texts. Your browser loads the pictures straight from TMDB’s image server, which therefore sees your network address. The connection sign times a small picture from that same server.",
+        "Titles, pictures and dates come from The Movie Database (TMDB). This site’s server asks for the texts. Your browser loads the pictures straight from TMDB’s image server, which therefore sees your network address. The connection sign times a small picture from that same server, about every 10 seconds while the page is in view.",
+        "What you type in the search goes to this site’s server, which asks TMDB for matches without saying who asked.",
         "For suggestions and new episodes, your browser sends the numbers of some titles in your lists to this site’s server, which asks TMDB about them without saying who asked. The server does not store them with you.",
       ] },
       { title: "Trailers and films", text: [
         "YouTube is contacted when you open a page that plays a trailer. The player comes from YouTube’s “nocookie” address, and YouTube’s own rules apply to it.",
         "The free films come from Wikimedia Commons or the Internet Archive, straight to your browser.",
-        "Other films and episodes open in the player of another company, such as VAPlayer or VidLink, inside a frame on the page. That company sees your network address and which title you open, and may set cookies of its own. This site does not control it. Your place in such a player is remembered in this browser.",
+        "Other films and episodes open in the player of another company, such as VAPlayer, VidLink, VidSrc or YapGrid, inside a frame on the page. That company sees your network address and which title you open, and may set cookies of its own and show advertising. This site does not control it.",
         "To find subtitles, this site’s server asks a subtitle service, Wyzie, for the title you play. Your network address is not passed on.",
         "Links to streaming services lead to their own sites, only when you press them.",
+      ] },
+      { title: "Who runs the servers", text: [
+        "Vercel runs the server of this site, in London. It sees your network address and the pages you ask for, and keeps logs for a limited time. Those logs can contain what you searched for, and the numbers of titles sent for suggestions and new episodes.",
+        "For the visit counts, Vercel keeps the page, the rough place such as the country, and the kind of device and browser. It recognizes a visit for one day at most.",
+        "Neon runs the database that holds the accounts, also in London.",
       ] },
     ],
   },
