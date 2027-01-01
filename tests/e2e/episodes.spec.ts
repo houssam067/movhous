@@ -167,7 +167,7 @@ test("autoplay next goes on after a video, and never plays a shared trailer twic
 test("an episode that does not exist is a page not found, and the old address leads to the series", async ({ page }) => {
   for (const path of ["tv/101/1/99", "tv/101/9/1", "tv/101/1/x", "tv/101/1", "movie/101/1/1"]) {
     await page.goto(`/en/theater/${path}`);
-    await expect(page.getByRole("link", { name: "Go to the home page" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Go to the homepage" })).toBeVisible();
   }
   await page.goto("/en/tv/101/season/2/episode/2");
   await expect(page).toHaveURL(/\/en\/tv\/101$/);

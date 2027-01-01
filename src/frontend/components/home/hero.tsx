@@ -160,7 +160,7 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
       ref={root}
       aria-roledescription="carousel"
       aria-label={t.hero.label}
-      className={`lights-down picture-edge relative isolate -mt-(--header) flex touch-pan-y flex-col justify-end overflow-hidden pt-24 ${heroHeight} ${stopped ? "hero-stopped" : ""} ${away ? "hero-away" : ""}`}
+      className={`relative isolate -mt-(--header) flex touch-pan-y flex-col justify-end overflow-hidden pt-24 ${heroHeight} ${stopped ? "hero-stopped" : ""} ${away ? "hero-away" : ""}`}
       onTouchStart={(e) => {
         touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
         setStopped(true);

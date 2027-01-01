@@ -22,7 +22,7 @@ export function ContinueWatching() {
         return (
           <li key={`${title.type}-${title.id}`} className="zoom group relative w-[72vw] max-w-80 shrink-0 snap-start sm:w-80 sm:max-w-none">
             <Link href={theaterPath(lang, title, video)} aria-label={fmt(t.resume.resumeOf, { title: title.title, video: videoName })} className="block">
-              <span className="lights-down framed relative block aspect-video overflow-hidden rounded-poster bg-raise">
+              <span className="framed relative block aspect-video overflow-hidden rounded-poster bg-raise">
                 <TmdbImage kind="backdrop" path={title.backdrop ?? null} alt="" sizes="20rem" fallback={<span className="curtain absolute inset-0" />} />
                 <span className="absolute inset-0 bg-linear-to-t from-ink/70 to-transparent" />
                 <span className="absolute inset-0 flex items-center justify-center">

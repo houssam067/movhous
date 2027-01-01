@@ -5,7 +5,7 @@ import { button, iconButton } from "@/frontend/components/ui/button";
 import { Icon } from "@/frontend/components/ui/icons";
 import { SUBTITLE_LANGS, type Playable, type SubtitleLang } from "@/shared/config/films";
 import { savePlayerSettings, usePlayerSettings } from "@/frontend/hooks/use-watching";
-import { intlTag } from "@/shared/i18n/config";
+import { isRtl, intlTag } from "@/shared/i18n/config";
 import { fmt } from "@/shared/i18n/format";
 import { useI18n } from "@/frontend/i18n/provider";
 import type { ApiSubtitleTrack } from "@/frontend/lib/api-subtitles";
@@ -158,6 +158,8 @@ export function PlayerMenu({
   return (
     <div
       ref={panel}
+      // The controls run from left to right in every language, as on any player. This text does not.
+      dir={isRtl(lang) ? "rtl" : "ltr"}
       role="dialog"
       aria-label={heading}
       tabIndex={-1}
@@ -167,19 +169,19 @@ export function PlayerMenu({
         <div className="flex items-center gap-2">
           {kind === "subtitles" && subView === "appearance" && (
             <button type="button" className={iconButton} aria-label={t.common.previous} onClick={() => setSubView("main")}>
-              <Icon name="previousItem" />
+              <Icon name="previousItem" className="rtl:-scale-x-100" />
             </button>
           )}
-          <h2 className="font-bold">{kind === "subtitles" && subView === "appearance" ? "Customize appearance" : heading}</h2>
+          <h2 className="font-bold">{kind === "subtitles" && subView === "appearance" ? t.film.appearance : heading}</h2>
         </div>
-        <button type="button" className={`${iconButton} -my-2 -mr-2`} aria-label={t.common.close} onClick={onClose}>
+        <button type="button" className={`${iconButton} -my-2 -me-2`} aria-label={t.common.close} onClick={onClose}>
           <Icon name="close" />
         </button>
       </div>
 
       {kind === "subtitles" ? (
         subView === "appearance" ? (
-          <div className="space-y-4 overflow-y-auto pr-1">
+          <div className="space-y-4 overflow-y-auto pe-1">
             <Group label={t.film.subtitleSize}>
               {SUBTITLE_SIZES.map((size) => (
                 <button key={size} type="button" className={option} aria-pressed={settings.subtitleSize === size} onClick={() => savePlayerSettings({ subtitleSize: size })}>
@@ -208,15 +210,15 @@ export function PlayerMenu({
         ) : (
           <div className="flex min-h-0 flex-1 flex-col gap-3">
             <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto sm:grid-cols-2 sm:divide-x sm:divide-line">
-              <div className="space-y-3 pr-1">
-                <p className="text-xs font-bold tracking-wider text-mute uppercase">Audio</p>
+              <div className="space-y-3 pe-1">
+                <p className="text-xs font-bold tracking-wider text-mute uppercase">{t.film.audio}</p>
                 <div className="rounded-lg border border-line bg-white/5 p-4 text-center text-sm text-mute">
-                  No audio tracks available
+                  {t.film.noAudio}
                 </div>
               </div>
 
-              <div className="space-y-2.5 sm:pl-4">
-                <p className="text-xs font-bold tracking-wider text-mute uppercase">Subs</p>
+              <div className="space-y-2.5 sm:ps-4">
+                <p className="text-xs font-bold tracking-wider text-mute uppercase">{t.film.subtitles}</p>
                 <div className="flex flex-col gap-1">
                   <button
                     type="button"
@@ -225,7 +227,7 @@ export function PlayerMenu({
                       onApplySubtitleConfig?.(null);
                       savePlayerSettings({ subtitles: "off" });
                     }}
-                    className={`flex items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-semibold transition ${!subtitleLang && !selectedApiTrackId && !subtitleConfig?.subUrl ? "bg-white/15 text-snow" : "text-snow/80 hover:bg-white/10"
+                    className={`flex items-center justify-between rounded-lg px-3 py-2 text-start text-sm font-semibold transition ${!subtitleLang && !selectedApiTrackId && !subtitleConfig?.subUrl ? "bg-white/15 text-snow" : "text-snow/80 hover:bg-white/10"
                       }`}
                   >
                     <span>{t.film.off}</span>
@@ -243,12 +245,12 @@ export function PlayerMenu({
                           onApplySubtitleConfig?.({ dsLang: code });
                           savePlayerSettings({ subtitles: code });
                         }}
-                        className={`flex items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-semibold transition ${active ? "bg-white/15 text-snow" : "text-snow/80 hover:bg-white/10"
+                        className={`flex items-center justify-between rounded-lg px-3 py-2 text-start text-sm font-semibold transition ${active ? "bg-white/15 text-snow" : "text-snow/80 hover:bg-white/10"
                           }`}
                       >
                         <span>{t.film.languages[code]}</span>
                         <span className="text-[11px] uppercase text-mute">
-                          {isStatic && playable.subtitles[code]?.partial ? t.film.partial : "auto"}
+                          {isStatic && playable.subtitles[code]?.partial ? t.film.partial : t.film.autoTrack}
                         </span>
                       </button>
                     );
@@ -270,11 +272,11 @@ export function PlayerMenu({
                           });
                           onSelectApiTrack?.(track);
                         }}
-                        className={`flex items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-semibold transition ${active ? "bg-white/15 text-snow" : "text-snow/80 hover:bg-white/10"
+                        className={`flex items-center justify-between rounded-lg px-3 py-2 text-start text-sm font-semibold transition ${active ? "bg-white/15 text-snow" : "text-snow/80 hover:bg-white/10"
                           }`}
                       >
                         <span className="truncate">{track.label}</span>
-                        <span className="ml-2 shrink-0 text-[11px] uppercase text-mute">{track.lang}</span>
+                        <span className="ms-2 shrink-0 text-[11px] uppercase text-mute">{track.lang}</span>
                       </button>
                     );
                   })}
@@ -299,7 +301,8 @@ export function PlayerMenu({
                     type="url"
                     value={subUrl}
                     onChange={(event) => setSubUrl(event.target.value)}
-                    placeholder="https://example.com/subs.srt"
+                    aria-label={t.film.linkAddress}
+                    placeholder={`${t.film.linkAddress} (https://…)`}
                     className="w-full rounded-md border border-line bg-pit px-2.5 py-1.5 text-xs text-snow"
                   />
                   <div className="grid grid-cols-2 gap-1.5">
@@ -307,26 +310,28 @@ export function PlayerMenu({
                       type="text"
                       value={subLabel}
                       onChange={(event) => setSubLabel(event.target.value)}
-                      placeholder="Label (e.g. Arabic)"
+                      aria-label={t.film.linkLabel}
+                      placeholder={t.film.linkLabel}
                       className="rounded-md border border-line bg-pit px-2 py-1 text-xs text-snow"
                     />
                     <input
                       type="text"
                       value={subLang}
                       onChange={(event) => setSubLang(event.target.value)}
-                      placeholder="Lang (ar, en, fr)"
+                      aria-label={t.film.linkLanguage}
+                      placeholder={t.film.linkLanguage}
                       className="rounded-md border border-line bg-pit px-2 py-1 text-xs text-snow"
                     />
                   </div>
                   <label className="flex items-center gap-2 text-xs text-snow/85">
                     <input type="checkbox" checked={subDefault} onChange={(event) => setSubDefault(event.target.checked)} />
-                    <span>Default track</span>
+                    <span>{t.film.linkDefault}</span>
                   </label>
                   <button
                     type="submit"
                     className="w-full rounded-md bg-snow px-3 py-1.5 text-xs font-bold text-ink transition hover:opacity-90"
                   >
-                    Use subtitle URL
+                    {t.film.linkUse}
                   </button>
                 </form>
 
@@ -342,7 +347,7 @@ export function PlayerMenu({
                   onClick={() => fileInput.current?.click()}
                   className="w-full rounded-lg border border-dashed border-line px-3 py-2 text-xs font-semibold text-snow/85 transition hover:border-snow hover:bg-white/10"
                 >
-                  Upload subtitles (.srt / .vtt)
+                  {t.film.upload}
                 </button>
 
                 {subtitleFailed && (
@@ -366,16 +371,16 @@ export function PlayerMenu({
                 rel="noopener noreferrer"
                 className="flex items-center justify-between py-2.5 text-snow/90 transition hover:text-snow"
               >
-                <span>Search OpenSubtitles</span>
+                <span>{t.film.searchOn}</span>
                 <Icon name="external" className="size-4 text-mute" />
               </a>
               <button
                 type="button"
                 onClick={() => setSubView("appearance")}
-                className="flex items-center justify-between py-2.5 text-left text-snow/90 transition hover:text-snow"
+                className="flex items-center justify-between py-2.5 text-start text-snow/90 transition hover:text-snow"
               >
-                <span>Customize appearance</span>
-                <Icon name="right" className="size-4 text-mute" />
+                <span>{t.film.appearance}</span>
+                <Icon name="right" className="size-4 text-mute rtl:-scale-x-100" />
               </button>
             </div>
           </div>
@@ -383,14 +388,14 @@ export function PlayerMenu({
       ) : (
         <div className="flex min-h-0 flex-1 flex-col gap-3">
           <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto sm:grid-cols-2 sm:divide-x sm:divide-line">
-            <div className="space-y-3 pr-1">
+            <div className="space-y-3 pe-1">
               <p className="text-xs font-bold tracking-wider text-mute uppercase">{t.film.quality}</p>
               <div className="flex flex-col gap-1">
                 {heights.length > 1 && (
                   <button
                     type="button"
                     onClick={() => onQuality(null)}
-                    className={`flex items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-semibold transition ${settings.quality === null ? "bg-white/15 text-snow" : "text-snow/80 hover:bg-white/10"
+                    className={`flex items-center justify-between rounded-lg px-3 py-2 text-start text-sm font-semibold transition ${settings.quality === null ? "bg-white/15 text-snow" : "text-snow/80 hover:bg-white/10"
                       }`}
                   >
                     <span>{t.film.auto}</span>
@@ -404,7 +409,7 @@ export function PlayerMenu({
                       key={value}
                       type="button"
                       onClick={() => heights.length > 1 && onQuality(value)}
-                      className={`flex items-center justify-between rounded-lg px-3 py-2 text-left transition ${active ? "bg-white/15 text-snow" : "text-snow/80 hover:bg-white/10"
+                      className={`flex items-center justify-between rounded-lg px-3 py-2 text-start transition ${active ? "bg-white/15 text-snow" : "text-snow/80 hover:bg-white/10"
                         }`}
                     >
                       <span className="text-sm font-bold">{value}p</span>
@@ -416,8 +421,8 @@ export function PlayerMenu({
               {height > 0 && <p className="text-xs text-mute">{fmt(t.film.playingAt, { quality: `${height}p` })}</p>}
             </div>
 
-            <div className="space-y-2 sm:pl-4">
-              <p className="text-xs font-bold tracking-wider text-mute uppercase">Server</p>
+            <div className="space-y-2 sm:ps-4">
+              <p className="text-xs font-bold tracking-wider text-mute uppercase">{t.film.server}</p>
               {servers.length > 0 ? (
                 <div className="flex flex-col gap-1">
                   {servers.map((srv) => {
@@ -429,15 +434,15 @@ export function PlayerMenu({
                         className={`flex items-center justify-between rounded-lg px-3 py-2 transition ${active ? "bg-white/15 text-snow" : "text-snow/80 hover:bg-white/10"
                           }`}
                       >
-                        <button type="button" onClick={() => onSelectServer?.(srv)} className="min-w-0 flex-1 truncate text-left text-sm font-semibold">
+                        <button type="button" onClick={() => onSelectServer?.(srv)} className="min-w-0 flex-1 truncate text-start text-sm font-semibold">
                           {srv.label}
                         </button>
                         <button
                           type="button"
-                          aria-label={`Favorite ${srv.label}`}
+                          aria-label={fmt(t.film.favoriteServer, { name: srv.label })}
                           aria-pressed={fav}
                           onClick={() => toggleFavorite(srv.provider)}
-                          className={`ml-2 text-xs transition ${fav ? "text-accent" : "text-mute hover:text-snow"}`}
+                          className={`ms-2 text-xs transition ${fav ? "text-accent" : "text-mute hover:text-snow"}`}
                         >
                           {fav ? "♥" : "♡"}
                         </button>
@@ -446,13 +451,13 @@ export function PlayerMenu({
                   })}
                 </div>
               ) : (
-                <p className="text-xs text-mute">Direct stream active</p>
+                <p className="text-xs text-mute">{t.film.direct}</p>
               )}
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
-            <span className="mr-1 text-xs font-bold tracking-wider text-mute uppercase">{t.film.speed}</span>
+            <span className="me-1 text-xs font-bold tracking-wider text-mute uppercase">{t.film.speed}</span>
             {SPEEDS.map((speed) => (
               <button
                 key={speed}

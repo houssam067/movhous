@@ -55,7 +55,7 @@ const spinner = <span aria-hidden="true" className="spinner size-4 rounded-full 
 
 /** The stage before the first pick: a closed curtain under its valance, lit from the front. */
 const ClosedStage = () => (
-  <div aria-hidden="true" className="lights-down relative hidden h-full min-h-128 overflow-hidden rounded-panel lg:block">
+  <div aria-hidden="true" className="relative hidden h-full min-h-128 overflow-hidden rounded-panel lg:block">
     <div className="curtain absolute inset-0" />
     <div className="absolute inset-0 bg-radial-[65%_75%_at_50%_45%] from-snow/14 via-transparent via-55% to-ink/80" />
     <div className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-ink/85 to-transparent" />

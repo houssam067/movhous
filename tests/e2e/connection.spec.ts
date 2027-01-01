@@ -15,6 +15,12 @@ test("the header shows the measured time, and says when the connection is slow o
   await expect(button).toHaveText(/^\d+ ms\s*$/);
   await expect(button).toHaveAccessibleName(/^Connection: \d+ ms, Fast$/);
   await expect(line).toHaveAttribute("data-speed", /^([6-9]\d|100|5[6-9])$/);
+  // Every strip of digits stops exactly at the digit it stands for.
+  const reels = () => button.locator(".reel").evaluateAll((all) => all.map((reel) => {
+    const shift = new DOMMatrix(getComputedStyle(reel, "::before").transform).m42;
+    return { digit: Number(reel.textContent), shown: Math.round((-shift / reel.getBoundingClientRect().height) * 1000) / 1000 };
+  }));
+  await expect.poll(async () => (await reels()).length > 0 && (await reels()).every(({ digit, shown }) => digit === shown)).toBe(true);
   // The first number does not push anything.
   expect(await button.boundingBox()).toEqual(place);
 

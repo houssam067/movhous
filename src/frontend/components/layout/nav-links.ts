@@ -47,4 +47,7 @@ const SECTIONS: Record<string, readonly string[]> = {
   "/my-list": ["/favorites", "/history", "/for-you"],
 };
 
+/** Logging in and making an account have the logo in their own panel, and no menu. */
+export const isEntry = (pathname: string, lang: string) => pathname === `/${lang}/login` || pathname === `/${lang}/signup`;
+
 export const inSection = (pathname: string, path: string, lang: string) => [path, ...(SECTIONS[path] ?? [])].some((own) => isCurrent(pathname, `/${lang}${own}`, lang));

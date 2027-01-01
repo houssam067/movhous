@@ -19,17 +19,8 @@ async function inTestDatabase(sql: string, values: unknown[] = []) {
 // All tests come from one address and make more accounts than one address may in an hour.
 test.beforeEach(() => inTestDatabase("DELETE FROM attempts"));
 
-/** The fields are behind the email button. A press before the page has started is simply made again. */
-async function openEmail(page: Page) {
-  const email = page.getByRole("button", { name: /^(Continue with email|المتابعة بالبريد)/ });
-  await expect(async () => {
-    if ((await email.getAttribute("aria-expanded")) !== "true") await email.click();
-    await expect(page.locator('input[name="email"]')).toBeVisible({ timeout: 1000 });
-  }).toPass();
-}
 async function signUp(page: Page, email: string, name = "Ada") {
   await page.goto("/en/signup");
-  await openEmail(page);
   await page.getByRole("textbox", { name: "Profile name" }).fill(name);
   await page.getByRole("textbox", { name: "Email address" }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
@@ -37,7 +28,6 @@ async function signUp(page: Page, email: string, name = "Ada") {
 }
 async function logIn(page: Page, email: string, password = PASSWORD, path = "/en/login") {
   await page.goto(path);
-  await openEmail(page);
   await page.getByRole("textbox", { name: "Email address" }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Log in" }).click();
@@ -168,12 +158,10 @@ test("the sign-in page answers while someone types, and remembers the button tha
   for (const name of ["Google", "Apple"]) await expect(page.getByRole("button", { name: `Continue with ${name} Soon` })).toBeDisabled();
   await expect(page.getByText("Last used")).toHaveCount(0);
   await page.goto("/en/signup");
-  await openEmail(page);
   await page.getByRole("textbox", { name: "Email address" }).fill("ada");
   await page.getByLabel("Password", { exact: true }).click();
   await expect(page.getByRole("main").getByRole("alert")).toHaveText("Enter an email address, such as name@example.com.");
   await page.getByRole("textbox", { name: "Email address" }).fill(email);
-  await expect(page.getByText("This looks like an email address.")).toBeVisible();
   await page.getByLabel("Password", { exact: true }).fill("sesame");
   await expect(page.getByText("Characters still needed: 4")).toBeVisible();
   await signUp(page, email);
@@ -182,7 +170,7 @@ test("the sign-in page answers while someone types, and remembers the button tha
   await page.getByRole("main").getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL(/\/en$/);
   await page.goto("/en/login");
-  await expect(page.getByRole("button", { name: "Continue with email Last used" })).toBeVisible();
+  await expect(page.getByText("Last used")).toHaveCount(0);
 });
 
 test("an avatar of one's own belongs to the account, and can be changed", async ({ page, browser }) => {
@@ -317,7 +305,6 @@ test.describe("a forgotten password", () => {
 
 test("a public site without a mail server says so, and the login page leads there", async ({ page }) => {
   await page.goto("/en/login");
-  await openEmail(page);
   await page.getByRole("link", { name: "Forgot password?" }).click();
   await expect(page.getByRole("heading", { name: "Password reset is not available" })).toBeVisible();
   await page.goto("/en/reset#broken");
@@ -327,9 +314,8 @@ test("a public site without a mail server says so, and the login page leads ther
   await expect(page.getByRole("main").getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/en/terms");
 });
 
-for (const [lang, theme] of [["en", "dark"], ["ar", "light"]] as const) {
-  test(`the account pages are accessible and fit, ${lang} ${theme}`, async ({ page, context }) => {
-    await context.addCookies([{ name: "rideau_theme", value: theme, url: "http://localhost:3101" }]);
+for (const lang of ["en", "ar"] as const) {
+  test(`the account pages are accessible and fit, ${lang}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     const check = async () => {
       expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
@@ -339,9 +325,8 @@ for (const [lang, theme] of [["en", "dark"], ["ar", "light"]] as const) {
       await page.goto(`/${lang}/${path}`);
       await check();
       if (path !== "login" && path !== "signup") continue;
-      await openEmail(page);
-      await check();
       if (path === "login") continue;
+      await page.locator('button[aria-controls="avatar-cards"]').click();
       await page.getByRole("button", { name: /^(Make your own|صمّم)/ }).click();
       await expect(page.getByRole("tablist")).toBeVisible();
       await check();

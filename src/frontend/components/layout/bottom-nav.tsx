@@ -5,15 +5,17 @@ import { usePathname } from "next/navigation";
 import { Icon } from "@/frontend/components/ui/icons";
 import { useI18n } from "@/frontend/i18n/provider";
 import { MENU_ID } from "./header";
-import { bottomNav, inSection } from "./nav-links";
+import { bottomNav, inSection, isEntry } from "./nav-links";
 
 const place = "relative flex h-15 w-full flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-colors active:text-snow";
 
 export function BottomNav() {
   const { lang, t } = useI18n();
   const pathname = usePathname();
+  // Its menu lies in the full header.
+  if (isEntry(pathname, lang)) return null;
   return (
-    <nav aria-label={t.nav.quick} className="bottom-nav lights-down fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label={t.nav.quick} className="bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 pb-[env(safe-area-inset-bottom)] md:hidden">
       <ul className="grid grid-cols-5">
         {bottomNav.map(({ path, label, icon }) => {
           const current = inSection(pathname, path, lang);

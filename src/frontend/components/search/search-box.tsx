@@ -139,7 +139,7 @@ export function SearchBox({ open, setOpen }: { open: boolean; setOpen: (open: bo
             {active && status === "loading" && <span aria-hidden="true" className="loading-line absolute! inset-x-0 bottom-0" />}
           </form>
 
-          <div className="drop lights-up absolute end-0 top-full max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-b-panel border border-line bg-pit p-3 shadow-2xl max-md:inset-x-0 md:top-13 md:w-100 md:rounded-panel">
+          <div className="drop absolute end-0 top-full max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-b-panel border border-line bg-pit p-3 shadow-2xl max-md:inset-x-0 md:top-13 md:w-100 md:rounded-panel">
             <div role="group" aria-label={t.search.typeLabel} className="tabs mb-2 flex gap-1.5 max-md:-mx-3 max-md:overflow-x-auto max-md:px-3">
               {TYPES.map((value) => (
                 <button

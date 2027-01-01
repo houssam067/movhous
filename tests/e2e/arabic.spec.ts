@@ -3,9 +3,8 @@ import { expect, test } from "./fixtures";
 
 const PAGES = ["", "/movies", "/movie/101", "/tv/101", "/tv/104?tab=ratings", "/theater/tv/101/2/2", "/search?q=orchard", "/calendar", "/for-you", "/privacy", "/discover", "/person/9002", "/profiles/new"];
 
-for (const theme of ["dark", "light"]) for (const path of PAGES) {
-  test(`/ar${path} is accessible, right to left, and fits${theme === "light" ? ", in light mode" : ""}`, async ({ page, context, isMobile }) => {
-    await context.addCookies([{ name: "rideau_theme", value: theme, url: "http://localhost:3100" }]);
+for (const path of PAGES) {
+  test(`/ar${path} is accessible, right to left, and fits`, async ({ page, isMobile }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(`/ar${path}`);
     await page.waitForLoadState("networkidle");

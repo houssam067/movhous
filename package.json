@@ -15,6 +15,7 @@
     "test:accounts": "playwright test --config playwright.accounts.config.ts",
     "db:up": "node scripts/db.mjs up",
     "db:migrate": "node scripts/db.mjs migrate",
+    "db:public": "node scripts/public.mjs",
     "db:backup": "node scripts/db.mjs backup",
     "db:restore": "node scripts/db.mjs restore",
     "db:down": "node scripts/db.mjs down",

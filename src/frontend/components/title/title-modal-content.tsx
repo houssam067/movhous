@@ -63,7 +63,7 @@ export async function TitleModalContent({ type, param, lang, t }: { type: MediaT
     <article className="relative isolate">
       <RecordView title={card} />
       <PosterLight poster={title.poster} backdrop={title.backdrop} className="top-0 h-[min(75rem,100%)]" />
-      <div className="lights-down relative isolate flex min-h-[min(34rem,70vh)] in-data-[theme=light]:overflow-clip in-data-[theme=light]:bg-ink flex-col justify-end">
+      <div className="relative isolate flex min-h-[min(34rem,70vh)] flex-col justify-end">
         <WindowScene type={title.type} id={title.id}>
           <div className="window-fade absolute inset-0 -z-10 overflow-hidden">
             <TmdbImage kind="backdrop" path={title.backdrop} alt="" sizes="(min-width: 1024px) 64rem, max(100vw, 90svh)" preload className="object-[50%_20%]" fallback={<div className="curtain absolute inset-0 opacity-50" />} />

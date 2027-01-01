@@ -39,10 +39,13 @@ async function getVideos(type: MediaType, id: number, lang: Locale, first: RawVi
   return rankVideos(videos, lang);
 }
 
+/** TMDB writes the numbers of Arabic seasons and episodes in two ways. The site writes all of them as 1, 2, 3. */
+const plainDigits = (text: string) => text.replace(/[\u0660-\u0669]/g, (digit) => String(digit.charCodeAt(0) - 0x660));
+
 function toSeason(raw: RawSeason): SeasonSummary {
   return {
     number: raw.season_number,
-    name: raw.name ?? "",
+    name: plainDigits(raw.name ?? ""),
     episodeCount: raw.episode_count ?? 0,
     year: yearOf(raw.air_date),
     poster: raw.poster_path ?? null,
@@ -110,7 +113,7 @@ export const getTitle = cache(async (type: MediaType, id: number, lang: Locale):
 const toEpisode = (e: RawEpisode): Episode => ({
   id: e.id,
   number: e.episode_number,
-  name: e.name ?? "",
+  name: plainDigits(e.name ?? ""),
   overview: e.overview?.trim() ?? "",
   date: e.air_date || null,
   runtime: e.runtime || null,

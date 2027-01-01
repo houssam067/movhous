@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { speedOf, type Connection, type ConnectionState } from "@/frontend/lib/connection";
 import { LINE, linePoints, pingTime } from "@/frontend/lib/ping-line";
 
@@ -34,12 +35,19 @@ export function PingGauge({ connection, className = "" }: { connection: Connecti
   );
 }
 
-/** The time as a figure with its unit close to it. The place is as wide as three figures, so nothing moves around it. */
+/**
+ * The time as a figure with its unit close to it. Its digits roll to the next time like those of an odometer. The place is as wide as three figures, so nothing moves around it.
+ */
 export function PingNumber({ ms, lang }: { ms: number | null; lang: string }) {
   const { figure, unit } = ms === null ? { figure: "–", unit: "" } : pingTime(ms, lang);
   return (
     <span aria-hidden="true" className="inline-flex min-w-[3.4em] items-baseline gap-1 tabular-nums">
-      <span key={figure} className="ping-figure">{figure}</span>{" "}
+      <span>
+        {/* Counted from the right, so that the units stay the units when a place is added. */}
+        {[...figure].map((sign, i) => /\d/.test(sign)
+          ? <span key={`reel-${figure.length - i}`} className="reel" style={{ "--digit": sign } as CSSProperties}><span>{sign}</span></span>
+          : <span key={`sign-${figure.length - i}`}>{sign}</span>)}
+      </span>{" "}
       <span className="text-xs font-medium text-mute">{unit}</span>
     </span>
   );

@@ -16,7 +16,7 @@ interface Props {
 export function MoodTile({ name, photo, text, href, current, wide }: Props) {
   return (
     <Link href={href} aria-current={current ? "page" : undefined} className="zoom group block">
-      <span className={`lights-down framed relative block overflow-hidden rounded-poster bg-raise ring-accent group-aria-[current=page]:ring-3 ${wide ? "" : "aspect-3/2"}`}>
+      <span className={`framed relative block overflow-hidden rounded-poster bg-raise ring-accent group-aria-[current=page]:ring-3 ${wide ? "" : "aspect-3/2"}`}>
         {/* Half its width less the gap between tiles: the size of a normal tile, which gives the height. */}
         {wide && <span className="block aspect-3/2 w-[calc((100%-1rem)/2)] lg:w-[calc((100%-1.5rem)/2)]" />}
         <TmdbImage kind="backdrop" path={photo ?? null} alt="" sizes={wide ? "(min-width: 768px) 50vw, 100vw" : "(min-width: 768px) 25vw, 50vw"} className="object-[50%_25%]" fallback={null} />

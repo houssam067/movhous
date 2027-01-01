@@ -48,7 +48,7 @@ export function Sheet({ title, onClose, className = "md:max-w-lg", children }: P
       aria-labelledby={id}
       onClose={() => setTimeout(onClose, prefersReducedMotion() ? 0 : TIME.card)}
       onClick={(event) => event.target === event.currentTarget && close()}
-      className={`sheet lights-up flex-col border-line bg-pit shadow-2xl open:flex ${className}`}
+      className={`sheet flex-col border-line bg-pit shadow-2xl open:flex ${className}`}
     >
       <SheetGrip className="mt-2" />
       <div className="flex items-center justify-between gap-4 py-2 ps-5 pe-3 sm:ps-8 sm:pe-6 md:pt-5">

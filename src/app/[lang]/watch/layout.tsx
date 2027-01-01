@@ -5,7 +5,7 @@ import { pageI18n } from "@/frontend/lib/page";
 export default async function TheaterLayout({ children, params }: LayoutProps<"/[lang]/watch">) {
   const { lang, t } = await pageI18n(params);
   return (
-    <div className="lights-down flex min-h-dvh flex-col bg-ink">
+    <div className="flex min-h-dvh flex-col bg-ink">
       <TheaterBar />
       <div className="flex-1">{children}</div>
       <Footer lang={lang} t={t} />

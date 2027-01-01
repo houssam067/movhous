@@ -13,7 +13,6 @@ import { isLocale, isRtl } from "@/shared/i18n/config";
 import { I18nProvider } from "@/frontend/i18n/provider";
 import { siteUrl } from "@/shared/lib/metadata";
 import { SESSION_COOKIE } from "@/backend/accounts/session";
-import { THEME_COOKIE, toTheme } from "@/frontend/lib/theme";
 import "@/frontend/styles/globals.css";
 
 /**
@@ -49,7 +48,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#080808", colorScheme: "dark light", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#080808", colorScheme: "dark", viewportFit: "cover" };
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
@@ -58,12 +57,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   // therefore needs no credentials, and a TMDB outage during a build is never frozen into a page.
   await connection();
   const t = getDictionary(lang);
-  // From a cookie rather than a script, so the first paint already has the right colours.
   const jar = await cookies();
-  const theme = toTheme(jar.get(THEME_COOKIE)?.value);
 
   return (
-    <html lang={lang} dir={isRtl(lang) ? "rtl" : "ltr"} className={isRtl(lang) ? `${archivo.variable} ${arabic.variable}` : archivo.variable} data-theme={theme} data-scroll-behavior="smooth">
+    <html lang={lang} dir={isRtl(lang) ? "rtl" : "ltr"} className={isRtl(lang) ? `${archivo.variable} ${arabic.variable}` : archivo.variable} data-scroll-behavior="smooth">
       <body className="flex flex-col font-sans antialiased">
         <I18nProvider lang={lang} dictionary={t}>
           <MotionProvider>

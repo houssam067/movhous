@@ -42,7 +42,7 @@ export function AvatarBuilder({ look, onChange }: { look: Look; onChange: (look:
 
   return (
     <div className="builder overflow-hidden rounded-panel border border-line bg-pit">
-      <ClickLight className="lights-down flex justify-center bg-ink pt-6">
+      <ClickLight className="flex justify-center bg-ink pt-6">
         <span aria-hidden="true" className="builder-floor" />
         {/* A new key plays the small bounce again. */}
         <span key={avatar} className="builder-figure relative z-[2] block w-40 overflow-hidden rounded-t-full ring-1 ring-white/10 sm:w-48"><Avatar id={avatar} className="aspect-square w-full" /></span>

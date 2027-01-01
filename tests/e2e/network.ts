@@ -68,6 +68,8 @@ function sendFilm(route: Route) {
 /** Answers the outside hosts the site uses, and blocks everything else. */
 export async function stubNetwork(page: Page) {
   const outside: string[] = [];
+  // The visitor counter, which only Vercel itself serves.
+  await page.route("**/_vercel/insights/**", (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
   await page.route((url) => url.hostname !== "localhost", (route) => {
     const url = new URL(route.request().url());
     if (url.hostname === "image.tmdb.org") return route.fulfill({ contentType: "image/svg+xml", body: artwork(url.pathname.split("/").pop()!) });

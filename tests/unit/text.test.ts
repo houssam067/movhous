@@ -10,7 +10,7 @@ const strings = (value: unknown, path = ""): [string, string][] =>
 const placeholders = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
 
 /** Names that stay in Latin letters in every language. */
-const LATIN_ONLY: [string, string][] = [[".privacy.sections.4.title", "TMDB"]];
+const LATIN_ONLY: [string, string][] = [[".footer.rights", "© {year} MOVhous"], [".privacy.sections.4.title", "TMDB"]];
 
 describe("languages", () => {
   // Arabic has six plural forms where English has two, so forms are compared as one text.

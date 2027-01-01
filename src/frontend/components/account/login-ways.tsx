@@ -1,11 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { MorphIcon } from "@/frontend/components/ui/morph-icon";
+import { useState } from "react";
 import { useI18n } from "@/frontend/i18n/provider";
 import type { LoginWay } from "@/shared/lib/account";
 
-const way = "press relative flex min-h-13 w-full items-center gap-3 rounded-md px-4 font-bold";
+const way = "relative flex min-h-12 w-full items-center gap-3 rounded-md px-4 font-semibold";
 
 /** The marks of the companies, in the shapes and colours that they ask for. */
 const GoogleMark = () => (
@@ -22,37 +21,28 @@ const AppleMark = () => (
   </svg>
 );
 
-function Badge({ children, quiet }: { children: ReactNode; quiet?: boolean }) {
-  return <span className={`ms-auto shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold ${quiet ? "bg-black/10 text-black/70" : "scale-in bg-accent-deep text-white"}`}>{children}</span>;
-}
-
 interface Props {
   next: string;
   /** Which of the companies this server has been set up with. Apple needs a paid developer account and a public site first. */
   ready: { google: boolean };
   last: LoginWay | null;
-  emailOpen: boolean;
-  onEmail: () => void;
 }
 
-/** One button for each way in. */
-export function LoginWays({ next, ready, last, emailOpen, onEmail }: Props) {
+/** One button for each company. What does not work yet stays quiet, so that it does not stand before what does. */
+export function LoginWays({ next, ready, last }: Props) {
   const { lang, t } = useI18n();
   const [leaving, setLeaving] = useState(false);
-  const tag = (name: LoginWay) => (last === name ? <Badge>{t.account.lastUsed}</Badge> : null);
-  const white = "bg-white text-[#1f1f1f]";
+  const soon = `${way} border border-snow/12 text-mute`;
+  const note = (text: string) => <span className="ms-auto shrink-0 text-sm font-normal">{text}</span>;
   return (
     <div role="group" aria-label={t.account.ways} className="grid gap-3">
       {ready.google ? (
         // Not a Link: the address leaves this site, and must not be fetched ahead.
-        <a href={`/api/account/google/start?${new URLSearchParams({ lang, next })}`} aria-busy={leaving || undefined} onClick={() => setLeaving(true)} className={`${way} ${white} hover:bg-white/90`}>
-          <GoogleMark />{leaving ? t.account.busy : t.account.withGoogle}{tag("google")}
+        <a href={`/api/account/google/start?${new URLSearchParams({ lang, next })}`} aria-busy={leaving || undefined} onClick={() => setLeaving(true)} className={`${way} press bg-snow text-ink hover:bg-snow/85`}>
+          <GoogleMark />{leaving ? t.account.busy : t.account.withGoogle}{last === "google" && !leaving && note(t.account.lastUsed)}
         </a>
-      ) : <button type="button" disabled className={`${way} ${white} opacity-55`}><GoogleMark />{t.account.withGoogle}<Badge quiet>{t.account.soon}</Badge></button>}
-      <button type="button" disabled className={`${way} ${white} opacity-55`}><AppleMark />{t.account.withApple}<Badge quiet>{t.account.soon}</Badge></button>
-      <button type="button" aria-expanded={emailOpen} onClick={onEmail} className={`${way} border border-snow/35 bg-ink text-snow hover:border-snow hover:bg-raise`}>
-        <MorphIcon from="mail" to="minus" on={emailOpen} />{t.account.withEmail}{tag("email")}
-      </button>
+      ) : <button type="button" disabled className={soon}><GoogleMark />{t.account.withGoogle}{note(t.account.soon)}</button>}
+      <button type="button" disabled className={soon}><AppleMark />{t.account.withApple}{note(t.account.soon)}</button>
     </div>
   );
 }

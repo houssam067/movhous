@@ -113,7 +113,7 @@ function Window({ path, children }: { path: string; children: ReactNode }) {
         {/* Stays in reach while the window scrolls. */}
         <div className="sticky top-0 z-30 h-0">
           <SheetGrip className="absolute inset-x-0 top-2 bg-white/80! shadow-[0_0_0_1px_rgb(0_0_0/0.3)]" />
-          <button type="button" aria-label={t.common.close} onClick={close} data-turn className="lights-down icon-button absolute end-3 top-3 inline-flex size-11 items-center justify-center rounded-full bg-ink/85 transition-colors hover:bg-raise">
+          <button type="button" aria-label={t.common.close} onClick={close} data-turn className="icon-button absolute end-3 top-3 inline-flex size-11 items-center justify-center rounded-full bg-ink/85 transition-colors hover:bg-raise">
             <Icon name="close" className="size-6" />
           </button>
         </div>

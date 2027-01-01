@@ -62,7 +62,7 @@ export function TitleCard({ title, note, at, removeFrom, headingLevel = 3, plain
           ) : <Poster path={title.poster} title={title.title} sizes={POSTER_SIZES} />}
         </div>
         {!removeFrom && (
-          <div className="card-save lights-down absolute end-0.5 top-0.5 z-10">
+          <div className="card-save absolute end-0.5 top-0.5 z-10">
             <SaveButton title={title} list="watchlist" look="poster" />
           </div>
         )}

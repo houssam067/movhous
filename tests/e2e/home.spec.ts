@@ -112,7 +112,7 @@ test("a title appears in one row only, besides the Top 10", async ({ page }) => 
   await expect(page.locator("main section.rail h2")).toHaveCount(SECTIONS.length);
   const links = await page.locator("main section.rail:not(:has(ol)) article.card a").evaluateAll((all) => all.map((a) => a.getAttribute("href")));
   expect(links.length).toBeGreaterThan(20);
-  const spotlight = page.locator("main section", { hasText: "One of the best rated films on TMDB" });
+  const spotlight = page.locator("main section", { hasText: "One of the best-rated films on TMDB" });
   await expect(spotlight.getByRole("link")).toHaveText([/^Watch/, "Trailer"]);
   const film = (await spotlight.getByRole("link", { name: "Trailer" }).getAttribute("href"))!.match(/movie\/\d+/)![0];
   expect(links.filter((href) => href!.includes(`${film}-`))).toEqual([]);

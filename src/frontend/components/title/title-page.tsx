@@ -105,7 +105,7 @@ export async function TitlePage({ type, param, lang, t }: { type: MediaType; par
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(title)).replace(/</g, "\\u003c") }} />
 
       <PosterLight poster={title.poster} backdrop={title.backdrop} className="-top-(--header) h-[min(110rem,200vh)]" />
-      <div className="lights-down ground relative isolate -mt-(--header) in-data-[theme=light]:overflow-clip">
+      <div className="relative isolate -mt-(--header)">
         <Scene type={title.type} id={title.id}>
           <div className="scene-fade absolute inset-x-0 top-0 -z-10 h-[min(52rem,88vh)] max-md:h-[min(40rem,68svh)] overflow-hidden">
             <div className="scene-parallax absolute inset-0">

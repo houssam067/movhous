@@ -46,7 +46,7 @@ export function ConnectionStatus({ className = "" }: { className?: string }) {
       </button>
       {/* Only bad news is read out. */}
       <span role="status" className="sr-only">{state === "slow" || state === "offline" ? t.connection.notes[state] : ""}</span>
-      <div id={id} hidden={!open} className="drop lights-up absolute end-0 top-13 z-50 w-72 rounded-panel border border-line bg-pit p-4 shadow-2xl max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:w-auto">
+      <div id={id} hidden={!open} className="drop absolute end-0 top-13 z-50 w-72 rounded-panel border border-line bg-pit p-4 shadow-2xl max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:w-auto">
         <p className="font-bold">{words}</p>
         {history.length > 1 && state !== "offline" && (
           <>

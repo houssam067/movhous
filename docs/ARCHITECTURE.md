@@ -12,7 +12,7 @@ src/
     config/       Homepage and Discover rows
     hooks/        Library, profiles, recent searches, suggestions, media queries
     i18n/         Hands the texts of the page's language to the components
-    lib/          Helpers of the interface: player, motion, theme, notifications
+    lib/          Helpers of the interface: player, motion, notifications
     styles/       Design tokens and the curtain motif
   backend/        What only the server runs
     accounts/     Accounts, sessions, passwords and limits
@@ -99,7 +99,7 @@ TMDB's search can narrow by year, for films or series only. Everything else (gen
 
 ## Saved in the browser
 
-`rideau:profiles:v1` (names and avatars of up to 8 profiles, and the one in use; an avatar of one's own is `me` and one digit for each part, see `shared/lib/look.ts`), `rideau:library:v1` (favorites, My List, last 60 viewed), `rideau:progress:v1` (position in up to 12 unfinished trailers), `rideau:watching:v1` (position in up to 20 unfinished films and series), `rideau:player:v1` (volume, speed, quality and subtitles), `rideau:country:v1` (country for the services), `rideau:searches:v1` (last 6 searches) and `rideau:pick:v1` (last picker settings) in local storage, and two cookies: `rideau_lang` for the language and `rideau_theme` for light or dark, which the server reads so that the first paint is already right. Lists, positions and recent searches belong to a profile: the first uses the plain keys, so nothing saved before profiles is lost, and each further one adds `:` and its id (`hooks/use-profiles.ts`). Damaged data is dropped instead of breaking the page.
+`rideau:profiles:v1` (names and avatars of up to 8 profiles, and the one in use; an avatar of one's own is `me` and one digit for each part, see `shared/lib/look.ts`), `rideau:library:v1` (favorites, My List, last 60 viewed), `rideau:progress:v1` (position in up to 12 unfinished trailers), `rideau:watching:v1` (position in up to 20 unfinished films and series), `rideau:player:v1` (volume, speed, quality and subtitles), `rideau:country:v1` (country for the services), `rideau:searches:v1` (last 6 searches) and `rideau:pick:v1` (last picker settings) in local storage, and one cookie, `rideau_lang`, for the language. Lists, positions and recent searches belong to a profile: the first uses the plain keys, so nothing saved before profiles is lost, and each further one adds `:` and its id (`hooks/use-profiles.ts`). Damaged data is dropped instead of breaking the page.
 
 ## Accounts
 
@@ -110,8 +110,8 @@ An account is optional. `db/migrations` holds the tables as plain SQL, run in or
 - **Bringing lists along** (`planImport`) adds missing titles to the profile of the same name, or makes a new profile while there is room. Entries that exist in the account are never replaced.
 - **Limits per profile**: 60 viewed, 12 trailers, 20 films and series under way, 1,000 favorites and 1,000 in My List. The oldest make way.
 - **Google** (`backend/accounts/google.ts`): the browser goes to Google with a state, a nonce and a PKCE challenge kept in a short-lived cookie, and comes back to `/api/account/google/callback`. `identities` ties Google's own number of a person to an account, so a changed address does not matter. An account that has a password is never opened this way. An account made this way has no password, so deleting it asks for the email address.
-- **Last used**: `rideau_login` remembers for a year which button was used, only to mark it on the login page.
-- **No database**: every route answers 503, the pages say that accounts are unavailable, and everything else goes on.
+- **Last used**: `rideau_login` remembers for a year which button was used, only to mark Google on the login page.
+- **No database**: every route answers 503, the login and sign-up pages still open and say that accounts are unavailable, and everything else goes on.
 
 ## New episodes and suggestions
 
@@ -128,6 +128,8 @@ An account is optional. `db/migrations` holds the tables as plain SQL, run in or
 A Content Security Policy allows images only from TMDB, frames only from YouTube, and video only from Wikimedia and the Internet Archive. Address parameters are checked before they are used. Text from TMDB and from subtitle files is always escaped. `/api/recommend` accepts at most six well-formed ids and keeps nothing.
 
 Passwords have at least 10 characters and are stored as scrypt hashes (N 2^17, r 8, p 1, own salt), two at a time so that many logins cannot use up the memory. A session is 32 random bytes in an `HttpOnly`, `SameSite=Lax` cookie, `Secure` in production, for 30 days; the database has only its SHA-256. Changing the password ends all other sessions. A wrong email and a wrong password get the same answer after a similar time. Attempts are counted in the database, under a hash: 10 logins per email and 50 per address in 15 minutes, 20 new accounts per address in an hour. Signing up with an email that is in use has to be refused, which does reveal it; that is why sign-ups are limited too. Changing requests must come from the site's own origin as JSON. Every query has parameters, and every query about a profile also names its user. Error logs hold only the kind of the error.
+
+The forms for a new account and for a forgotten password hold a field that people cannot see or reach (`account/trap.tsx`). A program that fills it in is refused before the database is asked.
 
 Behind a proxy, the address used for the limits is the last one in `X-Forwarded-For`, so the proxy must set it.
 
@@ -155,7 +157,7 @@ The stylesheet has no cascade layers on purpose. Some browser extensions add the
 
 Everything here applies below 48rem (`PHONE` in `hooks/use-sheet-drag.ts`, `max-md:` in the styles). A phone held sideways uses the `short` variant.
 
-- `--header` is the height of the header. Pictures at the top of a page start that much higher. `Header` puts `data-header-away` on the page while people scroll down; the header, and whatever has the class `under-header`, move out of the way.
+- `--header` is the height of the header. The log in and sign-up pages (`isEntry` in `layout/nav-links.ts`) have the logo in their own panel instead, without header or bottom bar. Pictures at the top of a page start that much higher. `Header` puts `data-header-away` on the page while people scroll down; the header, and whatever has the class `under-header`, move out of the way.
 - `Sheet` is a modal `<dialog>`, so Escape closes it, and so does Back in browsers that send it to dialogs. `useSheetDrag` pulls it down, only while its content is at the top. The menu and the details window use the same hook.
 - `FilterBar` and the season lists show `Select` on wide screens and a sheet on phones.
 - `PageArt` gives a title's page TMDB's tall picture without lettering, when there is one.
@@ -172,7 +174,8 @@ Every curve, duration and keyframe is in `styles/motion.css`. `frontend/lib/moti
 - **Leaving the Theater** goes back to the page and position people came from when that is certain (`frontend/lib/theater-exit.ts`), otherwise to the title's page.
 - **Sound:** the interface has none.
 
-- **Under a press** (`components/motion/touches.tsx`, class `press`): a ring at the finger, a button that gives way and springs back, and pages that slide the way the link points (`lib/way.ts`), mirrored in Arabic. `ClickLight` is the spotlight of the sign-in page and the avatar builder; it only answers presses.
+- **Under a press** (`components/motion/touches.tsx`, class `press`): a ring at the finger, a button that gives way and springs back, and pages that slide the way the link points (`lib/way.ts`), mirrored in Arabic. `ClickLight` is the spotlight of the avatar builder; it only answers presses.
+- **Log in and sign-up** (`account/enter-form.tsx`, `account/entry-films.tsx`): one page holds both forms. The link below them changes the address without loading a page, and what both forms have glides to its new place. Today's films take turns beside the form, or above it on phones; they stop while someone writes, by their button, and with reduced motion.
 - **Lists** (`hooks/use-collapse.ts`): a removed title shrinks away while the others glide together, and Undo opens it again. Only transform and opacity move.
 
 "Reduce motion" in the system settings switches all of it off, in one place at the end of `globals.css`.
@@ -196,4 +199,4 @@ Every curve, duration and keyframe is in `styles/motion.css`. `frontend/lib/moti
 - A title is written with its own logo where one can be read on the photo behind it (`title/logo-title.tsx`, `backend/tmdb/logo.ts`), and in our type otherwise. Movies, TV Series and Anime open with a title that is not in the homepage hero (`backend/tmdb/leads.ts`).
 - Covers do nothing under a mouse, except that the save button appears.
 - A mood card shows a photo from the mood's own list, under a shade that keeps white letters readable on any photo (`backend/tmdb/moods.ts`, kept for a week).
-- The signal line in the header (`layout/ping-signal.tsx`, shape and pace in `frontend/lib/ping-line.ts`) goes through the last real measurements: one every 10 seconds while the tab is visible, none when it is hidden or, after the first round, when the browser saves data. It times a small picture from TMDB's image server, which the page uses anyway (`hooks/use-connection.ts`; the limits are in `frontend/lib/connection.ts`). The site's own server would say nothing about the visitor's connection when it runs on the same computer.
+- The signal line in the header (`layout/ping-signal.tsx`, shape and pace in `frontend/lib/ping-line.ts`) goes through the last real measurements: one every 10 seconds while the tab is visible, none when it is hidden or, after the first round, when the browser saves data. It times a small picture from TMDB's image server, which the page uses anyway (`hooks/use-connection.ts`; the limits are in `frontend/lib/connection.ts`). The site's own server would say nothing about the visitor's connection when it runs on the same computer. The digits of the time roll like an odometer (class `reel` in `styles/motion.css`), as long as the needle moves.

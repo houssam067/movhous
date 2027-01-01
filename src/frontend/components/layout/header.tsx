@@ -16,9 +16,8 @@ import { AlertsBell, AlertsSheet, UnseenCount } from "./alerts";
 import { ConnectionStatus } from "./connection-status";
 import { LanguageSwitch } from "./language-switch";
 import { MainNav } from "./main-nav";
-import { bottomNav, inSection, isCurrent, personalNav, primaryNav } from "./nav-links";
-import { AccountLinks, ProfileLink, ProfileMenu } from "./profile-menu";
-import { ThemeButton } from "./theme-button";
+import { bottomNav, inSection, isCurrent, isEntry, personalNav, primaryNav } from "./nav-links";
+import { AccountLinks, LogInLink, ProfileLink, ProfileMenu } from "./profile-menu";
 
 /** Pixels of scrolling over which the header goes from clear to black. */
 const FADE_DISTANCE = 220;
@@ -32,6 +31,12 @@ const MOVED = 8;
 export const MENU_ID = "site-menu";
 
 export function Header() {
+  const { lang } = useI18n();
+  // Those pages carry the logo themselves.
+  return isEntry(usePathname(), lang) ? null : <SiteHeader />;
+}
+
+function SiteHeader() {
   const { lang, t } = useI18n();
   const pathname = usePathname();
   const header = useRef<HTMLElement>(null);
@@ -80,11 +85,14 @@ export function Header() {
     };
     paint();
     window.addEventListener("scroll", paint, { passive: true });
-    return () => window.removeEventListener("scroll", paint);
+    return () => {
+      window.removeEventListener("scroll", paint);
+      document.documentElement.removeAttribute("data-header-away");
+    };
   }, []);
 
   return (
-    <header ref={header} className="site-header lights-down sticky top-0 z-40">
+    <header ref={header} className="site-header sticky top-0 z-40">
       <div className="page-x page-width flex h-(--header) items-center gap-1">
         <button type="button" className={`${iconButton} -ms-2.5 max-md:hidden lg:hidden`} aria-label={t.nav.openMenu} aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
           <Icon name="menu" className="size-6" />
@@ -108,7 +116,7 @@ export function Header() {
         ref={menu}
         id={MENU_ID}
         aria-label={t.nav.menu}
-        className="menu-drawer lights-up m-0 h-dvh max-h-none w-full max-w-xs overscroll-contain border-r border-line bg-pit backdrop:bg-black/80 max-md:mt-auto max-md:h-auto max-md:max-h-[88dvh] max-md:max-w-none max-md:rounded-t-panel max-md:border-e-0 max-md:border-t max-md:pb-[env(safe-area-inset-bottom)]"
+        className="menu-drawer m-0 h-dvh max-h-none w-full max-w-xs overscroll-contain border-r border-line bg-pit backdrop:bg-black/80 max-md:mt-auto max-md:h-auto max-md:max-h-[88dvh] max-md:max-w-none max-md:rounded-t-panel max-md:border-e-0 max-md:border-t max-md:pb-[env(safe-area-inset-bottom)]"
         onClick={(event) => event.target === menu.current && menu.current.close()}
       >
         <div className="flex min-h-full flex-col p-4 max-md:pt-2">
@@ -156,14 +164,15 @@ export function Header() {
                   <UnseenCount n={unseen} className="ms-auto" />
                 </button>
               </li>
-              {/* Its words start where those of the entries with an icon do. */}
-              <li style={{ "--i": primaryNav.length + personalNav.length } as CSSProperties}><ThemeButton className="ps-12" /></li>
             </ul>
             <ul className="mt-2 border-t border-line pt-2 md:hidden"><AccountLinks onDone={() => menu.current?.close()} className="ps-12" /></ul>
           </nav>
           <div className="mt-auto flex items-center justify-between ps-2 pt-2 md:hidden">
             <LanguageSwitch className="inline-flex text-lg" />
-            <ProfileLink onClick={() => menu.current?.close()} />
+            <div className="flex items-center gap-2">
+              <LogInLink onDone={() => menu.current?.close()} />
+              <ProfileLink onClick={() => menu.current?.close()} />
+            </div>
           </div>
         </div>
       </dialog>

@@ -42,14 +42,14 @@ export function GridSkeleton({ label }: { label: string }) {
 }
 
 /** Where a large picture will be: a little light that fades into the page, so the picture does not arrive out of nothing. */
-export const pictureSkeleton = "lights-down bg-linear-to-t from-ink to-card";
+export const pictureSkeleton = "bg-linear-to-t from-ink to-card";
 
 /** A page that opens with one title across its full width, followed by its own heading and lists. */
 export function BannerPageSkeleton({ label }: { label: string }) {
   return (
     <div role="status">
       <span className="sr-only">{label}</span>
-      <div className={`picture-edge beam -mt-(--header) flex min-h-[min(34rem,72svh)] flex-col justify-end md:min-h-[max(28rem,66svh)] short:min-h-svh ${pictureSkeleton}`}>
+      <div className={`beam -mt-(--header) flex min-h-[min(34rem,72svh)] flex-col justify-end md:min-h-[max(28rem,66svh)] short:min-h-svh ${pictureSkeleton}`}>
         <div className="page-x page-width w-full pb-10">
           <Skeleton className="h-10 w-4/5 max-w-xl sm:h-12" />
           <Skeleton className="mt-5 h-5 w-32" />

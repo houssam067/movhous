@@ -22,7 +22,7 @@ export async function Banner({ title, reason, top, showDate, brief, lang, t }: {
   const details = await getTitle(title.type, title.id, lang).catch(() => null);
   const logo = details && (await getReadableLogo(details.logos, title.backdrop));
   return (
-    <section aria-label={title.title} className={`lights-down picture-edge relative isolate flex flex-col justify-end overflow-hidden ${top ? "-mt-(--header) min-h-[min(34rem,72svh)] pt-24 md:min-h-[max(28rem,66svh)] short:min-h-svh short:pt-18" : "min-h-104 md:min-h-[max(26rem,56svh)]"}`}>
+    <section aria-label={title.title} className={`relative isolate flex flex-col justify-end overflow-hidden ${top ? "-mt-(--header) min-h-[min(34rem,72svh)] pt-24 md:min-h-[max(28rem,66svh)] short:min-h-svh short:pt-18" : "min-h-104 md:min-h-[max(26rem,56svh)]"}`}>
       <div className="absolute inset-0 -z-10">
         <div className={`${top ? "scene-parallax hero-art" : ""} absolute inset-0`}>
         <TmdbImage kind="backdrop" path={title.backdrop} alt="" sizes="100vw" preload={top} className="object-[50%_20%]" fallback={<div className="curtain absolute inset-0 opacity-50" />} />

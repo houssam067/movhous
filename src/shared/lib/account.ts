@@ -11,6 +11,8 @@ export interface Account {
 export const PASSWORD_MIN = 10;
 /** Far beyond any password, and small enough that hashing one cannot be used to keep the server busy. */
 export const PASSWORD_MAX = 1000;
+/** The name of a form field that only programs fill in. */
+export const TRAP = "website";
 export const EMAIL_MAX = 254;
 
 /** Every way a request about an account can fail. The browser gets this word and nothing else. */

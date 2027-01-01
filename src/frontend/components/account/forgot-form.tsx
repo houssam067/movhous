@@ -10,6 +10,7 @@ import { useI18n } from "@/frontend/i18n/provider";
 import { cleanEmail, EMAIL_MAX, type AccountErrorCode } from "@/shared/lib/account";
 import { accountRequest } from "@/frontend/lib/account-client";
 import { Field } from "./fields";
+import { Trap, trapped } from "./trap";
 
 /** Asks for a link. What it says afterwards is the same whether an account has the address or not. */
 export function ForgotForm() {
@@ -23,14 +24,15 @@ export function ForgotForm() {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (busy) return;
-    const input = event.currentTarget.querySelector("input");
+    const form = event.currentTarget;
+    const input = form.querySelector("input");
     if (!cleanEmail(email)) {
       setError("email");
       return input?.focus();
     }
     setBusy(true);
     setError(null);
-    const answer = await accountRequest("/forgot", { body: { email, lang } });
+    const answer = await accountRequest("/forgot", { body: { email, lang, ...trapped(form) } });
     setBusy(false);
     if (answer.ok) setSent(true);
     else setError(answer.error);
@@ -49,6 +51,7 @@ export function ForgotForm() {
       <form onSubmit={submit} noValidate className="mx-auto mt-8 grid max-w-md gap-5">
         <Field label={t.account.email} name="email" type="email" inputMode="email" autoCapitalize="none" spellCheck={false} value={email} maxLength={EMAIL_MAX} autoComplete="username" error={error === "email" ? t.account.errors.email : null} onChange={(e) => { setEmail(e.target.value); setError(null); }} />
         {error && error !== "email" && <p role="alert" className="font-semibold">{t.account.errors[error]}</p>}
+        <Trap />
         <button type="submit" aria-disabled={busy} className={button("primary", "mt-1 w-full aria-disabled:opacity-60")}>{busy ? t.account.busy : t.account.forgotSend}</button>
         {back}
       </form>

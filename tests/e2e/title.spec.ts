@@ -193,7 +193,7 @@ test("person page lists acting and directing", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Ada Fixture" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Acting (25)" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Directing (4)" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Best known titles" }).locator("article.card").first()).toBeVisible();
+  await expect(page.getByRole("region", { name: "Best-known titles" }).locator("article.card").first()).toBeVisible();
 });
 
 test("unknown titles and addresses say so", async ({ page, request }) => {

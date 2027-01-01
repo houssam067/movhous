@@ -27,12 +27,12 @@ export default async function PrivacyPage({ params }: Props) {
             <div className="max-w-[70ch] space-y-4">{text.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>
           </section>
         ))}
-        <section>
+        {contact && <section>
           <h2 className={sectionTitle}>{t.privacy.contactTitle}</h2>
           <p className="max-w-[70ch] [overflow-wrap:anywhere]">
-            {contact ? <>{t.privacy.contactText} {href ? <a href={href} className="font-semibold text-snow underline underline-offset-4">{contact}</a> : contact}</> : t.privacy.contactMissing}
+            {t.privacy.contactText} {href ? <a href={href} className="font-semibold text-snow underline underline-offset-4">{contact}</a> : contact}
           </p>
-        </section>
+        </section>}
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import "server-only";
-import type { AccountErrorCode } from "@/shared/lib/account";
+import { TRAP, type AccountErrorCode } from "@/shared/lib/account";
 import { AccountError } from "./errors";
 import { tokenOf, userOf, type User } from "./session";
 
@@ -41,6 +41,11 @@ async function readBody(request: Request): Promise<Record<string, unknown>> {
     if (typeof body === "object" && body !== null && !Array.isArray(body)) return body as Record<string, unknown>;
   } catch {}
   throw new AccountError("bad-request");
+}
+
+/** For forms that anyone can send. People never see the field TRAP, but programs that fill in every field do. */
+export function refuseBots(body: Record<string, unknown>) {
+  if (body[TRAP]) throw new AccountError("bad-request");
 }
 
 /** The address the request came from. Next.js writes it when no proxy did; the last one is the nearest and hardest to invent. */

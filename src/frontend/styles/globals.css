@@ -31,42 +31,6 @@
 }
 
 /*
- * Light mode: the same names with daytime values, and a slightly deeper red so that words in it stay readable.
- * What lies on a picture keeps the evening values in both modes, and so do the header, the footer and the rooms
- * where something plays: "lights-down". A panel that opens out of one of those is part of the page again: "lights-up".
- */
-:root[data-theme="light"], [data-theme="light"] .lights-up {
-  color-scheme: light;
-  --color-ink: #f4f4f2;
-  --color-pit: #ffffff;
-  --color-card: #ffffff;
-  --color-raise: #e3e3df;
-  --color-line: #d3d3ce;
-  --color-mute: #54544f;
-  --color-snow: #131312;
-  --color-accent: #c90711;
-  --color-accent-hot: #a9050d;
-}
-[data-theme="light"] .lights-down {
-  color-scheme: dark;
-  --color-ink: #080808;
-  --color-pit: #141414;
-  --color-card: #1b1b1b;
-  --color-raise: #262626;
-  --color-line: #292929;
-  --color-mute: #b3b3b3;
-  --color-snow: #ffffff;
-  --color-accent: #e50914;
-  --color-accent-hot: #f6121d;
-}
-[data-theme="light"] :is(.lights-up, .lights-down) { color: var(--color-snow); }
-/* The top of a title's page: in daylight its picture needs a dark ground of its own, which ends below the buttons. */
-[data-theme="light"] .ground { background: var(--color-ink); padding-bottom: 3rem; }
-
-/* In the dark a large picture runs into the page. By day it ends in an edge, and the page keeps its distance. */
-[data-theme="light"] .picture-edge { margin-bottom: 2.5rem; }
-
-/*
  * Right to left. The page itself turns round by "dir" and by classes that say start and end. What moves sideways
  * multiplies by --dir. A player keeps its order in every language: time runs from left to right.
  */
@@ -116,6 +80,8 @@ button:disabled { cursor: not-allowed; }
 }
 /* The open list is drawn by the system, which would show the field's see-through colour as it is. */
 option { background: var(--color-card); color: var(--color-snow); }
+/* What the browser fills in by itself keeps the colours of the field, instead of a blue box. */
+input:autofill { -webkit-text-fill-color: var(--color-snow); caret-color: var(--color-snow); box-shadow: inset 0 0 0 4rem #171717; }
 dialog { color: inherit; }
 ::selection { background: var(--color-accent); color: white; }
 
@@ -208,10 +174,6 @@ dialog { color: inherit; }
 /* Pages without a large picture get a little light from above, or they would be one flat black. */
 .page-light { background: radial-gradient(ellipse 80% 16rem at 35% 16rem, #171717, transparent) no-repeat; }
 [dir="rtl"] .page-light { background-image: radial-gradient(ellipse 80% 16rem at 65% 16rem, #171717, transparent); }
-[data-theme="light"] .page-light { background: none; }
-/* Without a large picture there is nothing for the header to float on. */
-html[data-theme="light"]:not(:has(.scene-parallax)) .site-header::before { opacity: 1; }
-html[data-theme="light"]:not(:has(.scene-parallax)) .site-header::after { display: none; }
 
 /* The menu is a pane of glass on the picture. */
 .nav-pill { background: rgb(255 255 255 / 0.08); backdrop-filter: blur(12px); }

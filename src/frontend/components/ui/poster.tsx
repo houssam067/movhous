@@ -11,7 +11,7 @@ export function Poster({ path, title, sizes, preload, alt = "" }: { path: string
         sizes={sizes}
         preload={preload}
         fallback={
-          <div className="lights-down curtain absolute inset-0 flex items-center p-3" data-testid="poster-fallback">
+          <div className="curtain absolute inset-0 flex items-center p-3" data-testid="poster-fallback">
             <span aria-hidden="true" className="type-title line-clamp-5 w-full bg-ink/85 px-2 text-snow py-3 text-center text-base">
               {title}
             </span>

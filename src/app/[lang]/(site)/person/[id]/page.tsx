@@ -10,6 +10,7 @@ import { formatDate } from "@/shared/i18n/format";
 import { pageI18n } from "@/frontend/lib/page";
 import { toCard } from "@/shared/lib/card";
 import { load } from "@/frontend/lib/load";
+import { missingMetadata } from "@/frontend/lib/title-metadata";
 import { pageMetadata } from "@/shared/lib/metadata";
 import { parseId, personPath } from "@/shared/lib/paths";
 import { imageSrc } from "@/shared/lib/tmdb-image";
@@ -21,7 +22,8 @@ type Props = PageProps<"/[lang]/person/[id]">;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [{ lang }, p] = await Promise.all([pageI18n(params), params]);
   const id = parseId(p.id);
-  const person = id ? await getPerson(id, lang).catch(() => null) : null;
+  const person = id ? await getPerson(id, lang).catch(() => undefined) : null;
+  if (person === null) return missingMetadata(lang);
   if (!person) return { robots: { index: false } };
   return pageMetadata({
     lang,

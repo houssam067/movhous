@@ -41,13 +41,28 @@
 .ping-fast { color: #a5dcf5; }
 .ping-wait { color: #f3c969; }
 .ping-gone { color: #f87171; }
-[data-theme="light"] .lights-up .ping-fast { color: #0b6e99; }
-[data-theme="light"] .lights-up .ping-wait { color: #8a5a00; }
 .gauge-needle { transform-origin: 14px 15px; transition: transform 700ms var(--ease-settle); }
 .gauge-arc { transition: stroke-dashoffset 700ms var(--ease-settle), opacity var(--time-button); }
 @media (prefers-reduced-motion: reduce) { .gauge-needle, .gauge-arc { transition: none; } }
-.ping-figure { animation: ping-figure 260ms var(--ease-settle); }
-@keyframes ping-figure { from { opacity: 0; transform: translateY(35%); } }
+/* One digit of an odometer. The real digit holds the place, unseen; the strip 0 to 9 over it rolls, together with the needle. */
+.reel {
+  position: relative;
+  display: inline-block;
+  /* Digits fade at the edges of the place. One that stands still is clear of them. */
+  mask-image: linear-gradient(transparent, #000 22% 78%, transparent);
+  animation: fade-in var(--time-button) var(--ease-settle);
+}
+.reel > span { visibility: hidden; }
+.reel::before {
+  content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
+  position: absolute;
+  inset: 0 0 auto;
+  white-space: pre;
+  transform: translateY(calc(var(--digit) * -10%));
+  transition: transform 700ms var(--ease-settle);
+}
+/* A new place rolls up from 0. */
+@starting-style { .reel::before { transform: none; } }
 .spinner { animation: spin 900ms linear infinite; }
 
 /* A title rises into place, word by word. No clip: that would redraw the letters on every frame. */
@@ -103,8 +118,6 @@
   /* It starts from nothing at the hero's lower edge (43% down this box), so the two meet without a line. */
   mask: linear-gradient(transparent 43%, black 66%) no-clip;
 }
-
-[data-theme="light"] .hero-glow { display: none; }
 
 /* Large pictures sink more slowly than the page while it scrolls. The scroll position drives it, off the main thread. */
 @media (prefers-reduced-motion: no-preference) and (min-width: 48rem) {
@@ -332,10 +345,15 @@ main:has([data-playing]) .stage-notes:not(:hover, :focus-within) { opacity: 0.6;
 [data-rung] .follow-icon { animation: ring-bell 600ms var(--ease-settle); }
 @keyframes ring-bell { 20% { rotate: 18deg; } 45% { rotate: -14deg; } 70% { rotate: 7deg; } }
 
-/* Fields: the line fills while a password grows, and a box that was refused shakes its head once. */
-.field-progress { display: block; height: 100%; border-radius: inherit; background: var(--color-accent); transform-origin: left; transition: scale var(--time-card) var(--ease-settle), background-color var(--time-button); }
-[dir="rtl"] .field-progress { transform-origin: right; }
-.field-progress[data-full] { background: var(--color-snow); }
+/* Log in and sign-up: films take turns at the side, and melt into the page before the form begins. */
+.entry-film { transition: opacity 1400ms ease-in-out; }
+.entry-shade { background: linear-gradient(to top, var(--color-ink), rgb(8 8 8 / 0.72) 45%, rgb(8 8 8 / 0.45)); }
+@media (min-width: 64rem) {
+  .entry-shade { background: linear-gradient(to left, var(--color-ink) 6%, rgb(8 8 8 / 0.7) 26%, rgb(8 8 8 / 0.25) 58%, rgb(8 8 8 / 0.15)), linear-gradient(to top, rgb(8 8 8 / 0.75), transparent 30%); }
+  [dir="rtl"] .entry-shade { background: linear-gradient(to right, var(--color-ink) 6%, rgb(8 8 8 / 0.7) 26%, rgb(8 8 8 / 0.25) 58%, rgb(8 8 8 / 0.15)), linear-gradient(to top, rgb(8 8 8 / 0.75), transparent 30%); }
+}
+
+/* A field that was refused shakes its head once. */
 .nudge { animation: nudge 360ms var(--ease-settle); }
 @keyframes nudge { 20% { translate: -0.4rem 0; } 45% { translate: 0.3rem 0; } 70% { translate: -0.15rem 0; } }
 
@@ -384,9 +402,6 @@ main:has([data-playing]) .stage-notes:not(:hover, :focus-within) { opacity: 0.6;
   background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.07) 50%, transparent);
   animation: beam 1.9s ease-in-out infinite;
 }
-[data-theme="light"] .beam:not(.lights-down, .lights-down *)::after { background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.55) 50%, transparent); }
-/* A missing picture, or one still loading: folds in light cloth. */
-[data-theme="light"] .curtain:not(.lights-down, .lights-down *, .stage-curtain) { background-image: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.1) 0, transparent 1.1rem, rgb(0 0 0 / 0.1) 2.25rem); }
 @keyframes beam { from { translate: -110% 0; } to { translate: 330% 0; } }
 
 /* The empty stage: a spotlight looks for someone, twice, and settles. */
@@ -396,9 +411,6 @@ main:has([data-playing]) .stage-notes:not(:hover, :focus-within) { opacity: 0.6;
 @keyframes stage-stuck { from { translate: 0 -28px; } 40% { translate: 0 6px; } 60% { translate: 0 -4px; } 80% { translate: 0 2px; } }
 
 /* ---------- Between pages ---------- */
-
-/* Light and dark: the whole page changes in the same moment. */
-html[data-switching], html[data-switching] *, html[data-switching] *::before, html[data-switching] *::after { transition: none !important; }
 
 /* Clicks reach the page while a transition plays. */
 ::view-transition { pointer-events: none; background: var(--color-ink); }
@@ -463,9 +475,6 @@ html:has(.title-window[open])::view-transition-new(*) { animation: none; }
     linear-gradient(color-mix(in oklab, var(--tone) 60%, transparent), color-mix(in oklab, var(--tone) 45%, transparent) 55%, transparent);
   animation: fade-in 900ms ease-out;
 }
-
-/* By day the same two colours, thinned to a tint. */
-[data-theme="light"] .poster-light { opacity: 0.16; animation: none; }
 
 /* The picture fades into that light. The same steps as the black gradient it had before. */
 .scene-fade { mask: linear-gradient(to top, transparent, rgb(0 0 0 / 0.25) 50%, black); }

@@ -1,7 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { EnterForm } from "@/frontend/components/account/enter-form";
-import { AccountsUnavailable } from "@/frontend/components/account/unavailable";
 import { currentUser } from "@/backend/accounts/current";
 import { googleReady } from "@/backend/accounts/google";
 import { getFeatured } from "@/backend/tmdb/leads";
@@ -15,12 +14,13 @@ const PROBLEMS: readonly AccountErrorCode[] = ["google", "exists", "limit", "off
 interface Props { kind: "login" | "signup"; lang: Locale; t: Dictionary; query: Record<string, string | string[] | undefined> }
 
 /** Logging in and signing up are the same page with other words and fields. */
-export async function EnterPage({ kind, lang, t, query }: Props) {
+export async function EnterPage({ kind, lang, query }: Props) {
   const user = await currentUser();
-  if (user === "off") return <AccountsUnavailable lang={lang} t={t} />;
-  if (user) redirect(`/${lang}/account`);
-  // The page works without a picture, so TMDB may fail.
-  const [picture] = await getFeatured(lang).catch(() => []);
+  // Without the database the page still shows its ways in, and says that they do not work at the moment.
+  const off = user === "off";
+  if (user && !off) redirect(`/${lang}/account`);
+  // The page works without films, so TMDB may fail.
+  const films = (await getFeatured(lang).catch(() => [])).flatMap(({ backdrop, title }) => (backdrop ? [{ path: backdrop, title }] : []));
   return (
     <EnterForm
       key={kind}
@@ -28,8 +28,8 @@ export async function EnterPage({ kind, lang, t, query }: Props) {
       next={safeNext(query.next, lang)}
       last={toLoginWay((await cookies()).get(LOGIN_COOKIE)?.value)}
       ready={{ google: googleReady() }}
-      problem={PROBLEMS.find((code) => code === query.problem) ?? null}
-      picture={picture?.backdrop ? { path: picture.backdrop, title: picture.title } : null}
+      films={films}
+      problem={off ? "off" : PROBLEMS.find((code) => code === query.problem) ?? null}
     />
   );
 }
